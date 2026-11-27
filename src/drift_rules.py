@@ -1,11 +1,17 @@
-"""Does the sign of the drift depend on the update rule? (label-only check)
-One round of random pairwise exchange on the 8 x 8 grid of category prevalence pi and positive share q
-(as in Figure 2b), for three rules applied to each of n = 10 labelled examples:
-  copy        main rule: on disagreement move a fraction eta of the way to the source's offset
-  perceptron  label only: on disagreement move the offset a fixed step d toward classifying the example
-              correctly (down after a missed positive, up after a false positive)
-  margin      label only: on disagreement move the offset a fraction eta of the way to the example itself
-Offsets only (prevalence depends on the offset alone). -> ../results/drift_rules.json
+"""Compare the direction of drift under three learning rules.
+
+Simulate one round of random pairwise exchange across the 8 by 8 grid of
+prevalence pi and positive-example share q used in Fig 2b. Each pair exchanges
+10 labelled examples. On disagreement, the rules update the offset as follows:
+
+  copy        Move a fraction eta of the way to the source's offset.
+  perceptron  Move a fixed step d down after a missed positive, or up after a
+              false positive, using only the example's label.
+  margin      Move a fraction eta of the way to the example, using only its
+              position and label.
+
+Only offsets change; prevalence depends on the offset alone.
+Writes ../results/drift_rules.json.
 """
 import sys, json
 sys.path.insert(0, ".")

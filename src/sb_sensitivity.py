@@ -1,6 +1,9 @@
-"""How the predicted long-run drift depends on prior heterogeneity s_b, which mostly sets its size.
-Fully connected population, no experts, lambda = 0.02, q in {0.05, 0.5, 0.9}, s_b at the estimate and at
-plus and minus one standard error. -> ../results/sb_sensitivity.json"""
+"""Check how prior heterogeneity s_b affects the size of long-run drift.
+
+Use a fully connected population with no experts, lambda = 0.02 and q in
+{0.05, 0.5, 0.9}. Compare the fitted s_b with values one standard error below
+and above it. Writes ../results/sb_sensitivity.json.
+"""
 import sys, json
 sys.path.insert(0, ".")
 import network_model as nm

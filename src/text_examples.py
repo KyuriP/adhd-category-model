@@ -1,10 +1,11 @@
-"""Exploratory coding of the texts read in Studies 2 and 3: positive versus limiting statements.
-The counts describe the texts; they are not an estimate of q and are not used in any fit.
+"""Count positive and limiting statements in the texts read in Studies 2 and 3.
 
-Each text is split into sentences. A sentence that says who does not have ADHD, or states a
-condition for diagnosis, counts as limiting; otherwise a sentence describing people with ADHD
-or their behaviour counts as positive. Everything else is left uncoded. Word lists are hand-made.
--> ../results/text_examples.json
+This is exploratory coding. The counts describe the texts; they do not estimate
+q and are not used in any fit. A sentence that says who does not have ADHD, or
+states a condition for diagnosis, counts as limiting. Otherwise, a sentence
+describing people with ADHD or their behaviour counts as positive. Other
+sentences are left uncoded. The rules use fixed word lists.
+Writes ../results/text_examples.json.
 """
 import json, re, sys
 sys.path.insert(0, ".")

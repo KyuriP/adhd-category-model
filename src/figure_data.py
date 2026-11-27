@@ -1,9 +1,10 @@
-"""Simulation output for Figs 3 and 4 -> ../results/figure_data.json
+"""Generate simulation summaries for Figs 3 and 4.
 
-1. Chain experiment: distribution of readers' implied prevalence by generation (fitted model),
-   and the spread of generation means across simulated experiments of 220 chains.
-2. Network: implied prevalence of every lay agent by graph distance to the nearest expert
-   (scale-free, 200 agents, 20 networks, experts on 5% of nodes, q = 0.5, lambda = 0.1).
+For the fitted chain model, record readers' implied prevalence by generation
+and the spread of generation means across experiments with 220 chains.
+For the network model, group lay agents by distance to the nearest expert.
+Use 20 scale-free networks of 200 agents, 5% experts, q = 0.5 and lambda = 0.1.
+Writes ../results/figure_data.json.
 """
 import sys, json
 sys.path.insert(0, ".")
@@ -15,7 +16,7 @@ import network_model as nm
 
 out = {}
 
-# ---- 1. chain experiment
+# Summarise the chain simulations.
 fit = json.load(open("../results/fit_s3adj_balanced_lag.json"))["params"]
 p = [fit[k] for k in ("mu_b", "s_b", "eta", "sig_p", "v", "sig_r", "c_s")]
 big = simulate(p, "balanced", chains=20000, seed=11)
@@ -36,7 +37,7 @@ for r in range(400):
 out["band"] = {k: {q: np.quantile(np.array(v), float(q) / 100, axis=0).tolist() for q in ("5", "25", "50", "75", "95")}
                for k, v in reps.items()}
 
-# ---- 2. network locality
+# Summarise implied prevalence by distance to an expert.
 loc = {}
 for pl in ("hubs", "random"):
     r = nm.run("scalefree", N=200, R=20, T=200, f=0.05, placement=pl, lam=0.1, pos_frac=0.5, seed=3, return_state=True)

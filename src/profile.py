@@ -1,3 +1,8 @@
+"""Profile eta for the unadjusted Study 3 fit without lag-correlation targets.
+
+At each fixed eta, refit the other parameters and report the resulting loss
+and simulated lag correlations.
+"""
 import json, sys, numpy as np
 from scipy.optimize import minimize
 sys.path.insert(0,'.')

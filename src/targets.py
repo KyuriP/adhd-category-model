@@ -1,5 +1,11 @@
-"""Fit targets: the 31 moments per dataset, with SEs and covariance from 2,000 bootstraps over chains.
-Adjusted means: OLS on generation + covariates, predicted over the whole sample.
+"""Build the summary statistics used to fit the chain model.
+
+Targets are generation means, prevalence SDs and adjacent-generation
+correlations: 31 statistics for seven generations. Diagnosis outcomes use
+ratings >= 4; prevalence is on the logit scale. Uncertainty comes from
+resampling whole chains (2,000 draws by default). Covariate adjustment applies
+only to means. Prevalence SDs are unadjusted; correlations remove means within
+each generation and condition.
 """
 import json, sys
 import numpy as np
@@ -15,6 +21,11 @@ def logit(p):
     return np.log(p / (1 - p))
 
 def frame(study, clean=False):
+    """Prepare Study 2 or 3 outcomes and covariates.
+
+    With clean=True, remove each chain from its first flagged response onward.
+    Flags cover reported AI use, prompt injection and pasted text.
+    """
     d = study_data(study)
     if clean:
         flag = ((d.AI_Self_Report == 'Yes') | d.prompt_inject.fillna(False).astype(bool)
@@ -37,12 +48,14 @@ def frame(study, clean=False):
     return x.reset_index(drop=True)
 
 def estimate(x, adjusted=False, bootstraps=2000, seed=20261118):
+    """Estimate targets and their chain-bootstrap covariance."""
     y = x[['V','S','P']].to_numpy(float); gen = x.gen.to_numpy() - 1
     generations = int(gen.max()) + 1
     if set(gen) != set(range(generations)): raise ValueError('Generations must be consecutive from 1')
     chain, names = pd.factorize(x.chain, sort=True); cond, _ = pd.factorize(x.cond, sort=True)
     nc = len(names); group = gen * (cond.max()+1) + cond; ng = group.max()+1
     ix = np.full((nc,generations), -1, dtype=int); ix[chain,gen] = np.arange(len(x))
+    # Keep adjacent pairs only where both generations are observed in a chain.
     pairs = [(ix[:,g],ix[:,g+1]) for g in range(generations-1)]
     a = np.concatenate([u[(u>=0)&(v>=0)] for u,v in pairs])
     b = np.concatenate([v[(u>=0)&(v>=0)] for u,v in pairs])
@@ -53,10 +66,12 @@ def estimate(x, adjusted=False, bootstraps=2000, seed=20261118):
         means = np.array([np.bincount(gen,weights=w*y[:,k],minlength=generations)/n for k in range(3)])
         sd = np.sqrt(np.bincount(gen,weights=w*(y[:,2]-means[2,gen])**2,minlength=generations)/(n-1))
         if adjusted:
+            # Predict each generation at the sample's mean covariate values.
             beta = np.linalg.lstsq(design*np.sqrt(w[:,None]),y*np.sqrt(w[:,None]),rcond=None)[0]
             pred = np.tile(np.average(design,axis=0,weights=w),(generations,1))
             pred[:,1:generations] = np.vstack([np.zeros(generations-1),np.eye(generations-1)])
             means = (pred@beta).T
+        # Lag correlations use residuals from generation-by-condition means.
         gn = np.bincount(group,weights=w,minlength=ng)
         gm = np.column_stack([np.bincount(group,weights=w*y[:,k],minlength=ng)/gn for k in range(3)])
         residual=y-gm[group]; pw=w[a]; u,v=residual[a],residual[b]

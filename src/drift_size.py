@@ -1,6 +1,11 @@
-"""Predicting the size of the one-round drift (Fig S1).
-(i)  closed form for small heterogeneity:  d b = n * eta * s^2 * phi(b) * (pi - q) / (pi (1 - pi))
-(ii) pair mean-update approximation: iterate a deterministic expected update for aligned boundaries. This ignores orientation differences and is not the exact expectation of the nonlinear multi-step process."""
+"""Compare two approximations to the size of one-round drift (Fig S1).
+
+For small heterogeneity, the closed-form approximation is
+d b = n * eta * s^2 * phi(b) * (pi - q) / (pi * (1 - pi)).
+The pair approximation iterates a deterministic expected update for aligned
+boundaries. It ignores orientation differences and is not the exact
+expectation of the nonlinear process over multiple updates.
+"""
 import json, sys, numpy as np
 sys.path.insert(0, ".")
 from scipy.stats import norm

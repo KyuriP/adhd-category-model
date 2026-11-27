@@ -1,4 +1,4 @@
-"""Load and harmonise the four ADHD transmission-chain studies."""
+"""Put the four transmission-chain studies into a common table."""
 import re
 import numpy as np
 import pandas as pd
@@ -17,6 +17,7 @@ def strip_html(s):
 
 
 def load(exclude=True):
+    """Load outcomes and flags, keeping completed responses by default."""
     out = []
     for i in (1, 2, 3, 4):
         d = study_data(i)

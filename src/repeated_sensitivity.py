@@ -1,9 +1,9 @@
-"""Repeated-learning runs for Fig 3 and Tables S10-S12.
+"""Run repeated-learning comparisons for Fig 3 and Tables S10-S12.
 
-20 populations of 200 people, 600 rounds; summaries are means over the last 120 rounds.
-Broad and strict sources are equally far from the mean prior on the offset scale, and
-each source run is compared with a no-source run on the same lay people.
-Results are checkpointed so a stopped run can be resumed.
+Simulate 20 populations of 200 people for 600 rounds and average over the last
+120 rounds. Broad and strict sources are equally far from the mean prior on
+the offset scale. Compare each source condition with a no-source run on the
+same lay agents. Save completed cases so interrupted runs can resume.
 """
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor,as_completed

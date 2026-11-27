@@ -1,4 +1,4 @@
-"""Targets for generations 1-5 only (drop gens 6 and 7)."""
+"""Add adjusted Study 3 targets using only generations 1-5."""
 import json
 import sys
 sys.path.insert(0, '.')

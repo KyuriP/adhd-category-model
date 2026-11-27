@@ -1,7 +1,9 @@
-"""Strict experts vs broad sources, on the prevalence scale.
-Broad sources sit as far below the mean lay prior as the DSM boundary is above it.
-Equal offset distances are not equal on the prevalence scale, so the paper uses
-asymmetry_b.py instead; this one is kept for reference. -> ../results/asymmetry.json
+"""Compare strict experts and broad sources on the prevalence scale.
+
+Broad sources sit as far below the mean lay prior as the DSM boundary sits
+above it. Equal offset distances are unequal on the prevalence scale, so the
+paper uses asymmetry_b.py instead. This analysis is kept for reference and
+writes ../results/asymmetry.json.
 """
 import sys, json
 sys.path.insert(0, ".")

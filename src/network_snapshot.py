@@ -1,5 +1,8 @@
-"""One scale-free network of 150 agents for Fig 4a,b: same graph, 5% experts at the hubs or at random.
--> ../results/net_snapshot.json"""
+"""Generate one illustrative network for Fig 4a,b.
+
+Use the same scale-free graph of 150 agents with 5% experts placed either at
+hubs or at random. Writes ../results/net_snapshot.json.
+"""
 import json, sys
 sys.path.insert(0, ".")
 import numpy as np

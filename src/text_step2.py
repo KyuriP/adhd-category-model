@@ -1,18 +1,14 @@
-"""Step 2: use the texts people wrote as a less noisy measure of their boundary.
+"""Explore whether participants' texts capture their category boundaries.
 
-Each participant at generation g writes the text read at generation g+1, so
-writer (chain c, gen g) <-> stimulus of (c, g+1). Writers exist for g = 1..6.
+Match each writer in generations 1-6 to the text read by the next participant
+in the same chain. The writer composite combines standardised Vincent ratings,
+self ratings and logit prevalence estimates. A ridge model predicts this
+composite from TF-IDF text features. Folds are grouped by chain, so each text
+is scored by a model trained on other chains.
 
-1. Writer composite = mean of z-scored Vincent rating, self rating, logit prevalence
-   (the writer's own answers, i.e. a noisy reading of their boundary).
-2. Text score = cross-fitted ridge prediction of the writer composite from the
-   TF-IDF of the writer's text (folds grouped by chain, so a chain's texts never
-   train the model that scores them).
-3. Tests
-   validity     : text score vs writer's own composite
-   transmission : writer's text score vs the READER's composite (next generation)
-   lineage      : text score at g vs text score at g+1 in the same chain
-   baseline     : writer composite vs reader composite (what the ratings alone show)
+Compare the text score with the writer's composite (validity), the next
+reader's composite (transmission), and the next text score (lineage). The
+writer-reader correlation in ratings provides a baseline comparison.
 """
 import json, sys
 import numpy as np, pandas as pd
@@ -34,7 +30,7 @@ def zs(x):
 
 
 def boot_r(a, b, groups, n=2000, seed=0):
-    """Pearson r with a 95% CI from a bootstrap over chains."""
+    """Return Pearson's r and a 95% interval from resampling whole chains."""
     rng = np.random.default_rng(seed)
     df = pd.DataFrame({"a": a, "b": b, "g": groups}).dropna()
     r0 = stats.pearsonr(df.a, df.b)[0]
@@ -53,7 +49,7 @@ for s in (2, 3):
     d = df[df.study == s].copy()
     d["P"] = logit(d.prev)
     for v in ("vincent_dx", "self_dx", "P"):
-        # remove generation x condition means so drift does not create spurious correlation
+        # Remove group means to separate within-group associations from drift.
         d[v + "_c"] = d[v] - d.groupby(["cond", "gen"])[v].transform("mean")
     d["comp"] = zs(d[["vincent_dx_c", "self_dx_c", "P_c"]].apply(zs).mean(1))
     nxt = d[["chain", "gen", "stim", "comp"]].copy(); nxt["gen"] -= 1
@@ -67,14 +63,14 @@ for s in (2, 3):
         m = RidgeCV(alphas=np.logspace(-1, 3, 20)).fit(Xtr, w.comp.iloc[tr])
         oof[te] = m.predict(vec.transform(w.text.iloc[te]))
     w["text_score"] = oof
-    # residualise text score on gen x cond as well
+    # Remove generation-by-condition means from the text scores as well.
     w["text_score"] = w.text_score - w.groupby(["cond", "gen"]).text_score.transform("mean")
 
-    # lineage of text scores along the chain
+    # Match successive text scores within each chain.
     lag = w[["chain", "gen", "text_score"]].copy(); lag["gen"] -= 1
     L = w.merge(lag.rename(columns={"text_score": "next_score"}), on=["chain", "gen"])
 
-    # interpretable words: full-data fit
+    # Fit all texts to identify words associated with each end of the score.
     vec = TfidfVectorizer(ngram_range=(1, 2), min_df=5, sublinear_tf=True, stop_words="english")
     X = vec.fit_transform(w.text); m = RidgeCV(alphas=np.logspace(-1, 3, 20)).fit(X, w.comp)
     terms = np.array(vec.get_feature_names_out()); o = np.argsort(m.coef_)

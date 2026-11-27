@@ -1,6 +1,11 @@
-"""Approximate standard errors for the simulated-moments estimates (Study 3, adjusted means, 31 moments).
-Cov ~ (J' W J)^-1 with J the Jacobian of the simulated moments (central differences, common random numbers)
-and W the diagonal weight matrix used in the fit. The sandwich covariance uses the joint whole-chain bootstrap covariance of the moments. Local approximation onlys and omit simulation and model-selection uncertainty."""
+"""Approximate parameter standard errors for the adjusted Study 3 fit.
+
+Estimate the Jacobian of the 31 simulated moments by central differences with
+common random numbers. Combine it with the fit's diagonal weights and the
+joint whole-chain bootstrap covariance of the moments to form a sandwich
+covariance. This local approximation omits simulation and model-selection
+uncertainty.
+"""
 import json, sys, numpy as np
 sys.path.insert(0, ".")
 from chain_model import simulate, summarise

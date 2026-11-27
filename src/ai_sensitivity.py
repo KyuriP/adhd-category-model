@@ -1,5 +1,8 @@
-"""Sensitivity check: drop participants touched by AI (self-reported AI use, hidden trap word,
-or copy-paste), and everyone downstream of them in their chain."""
+"""Check sensitivity to AI-use and copying flags.
+
+Exclude participants flagged for self-reported AI use, the hidden trap word or
+copy-pasting, along with all later participants in the same chain.
+"""
 import json, sys, numpy as np, pandas as pd, statsmodels.formula.api as smf
 sys.path.insert(0, '.')
 from load import LIK
@@ -28,7 +31,7 @@ for s in (2,3):
         res['trend'][y]={'raw':[float(m0.params.gen),*m0.conf_int().loc['gen']],'adj':[float(m1.params.gen),*m1.conf_int().loc['gen']]}
         res['adj'][y]=[float(mg.predict(x.assign(gen=g)).mean()) for g in range(1,8)]
         res['raw'][y]=x.groupby('gen')[y].mean().tolist()
-    # text -> reader (gens 2-7)
+    # Relate text features to readers' ratings in generations 2-7.
     r=x[x.gen>=2].copy(); r=pd.concat([r.reset_index(drop=True),pd.DataFrame([code(t) for t in r.stim])],axis=1); r['lwords']=np.log(r.words)
     Z=['dsm_n','extra_n','threshold','common','you','hedge','lwords']
     for z in Z: r[z+'_z']=(r[z]-r[z].mean())/r[z].std()

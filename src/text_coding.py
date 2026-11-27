@@ -1,14 +1,14 @@
-"""Code each text for features that bear on where the reader should put the boundary,
-then test (a) how the features change over generations and (b) whether the features of
-the text a person READ predict that person's ratings (within generation x condition).
+"""Code text features and examine their association with readers' ratings.
 
-Features (rule-based; word lists are hand-made and rough):
+Track changes in the features across generations, then compare readers within
+generation-by-condition groups. These exploratory rules use fixed
+word lists and provide rough measures of the following features:
   dsm_n      number of distinct DSM symptom ideas mentioned (0-18)
   extra_n    number of distinct non-DSM traits (hyperfocus, sensory overload, emotions,
              dopamine, lateness, impulsive spending, racing thoughts, boredom, isolation)
   threshold  any strictness cue: counts, durations, persistence, severity, impairment, diagnosis
   common     claims that ADHD is common or that everyone has some of it
-  you        addresses the reader / invites self-identification ("you may have ADHD")
+  you        addresses the reader or invites self-identification ("you may have ADHD")
   hedge      hedges per 10 words (may, might, can, could, sometimes)
   words      length in words
 """
@@ -89,7 +89,7 @@ if __name__ == "__main__":
         d["V"] = (d.vincent_dx >= 4).astype(float); d["S"] = (d.self_dx >= 4).astype(float); d["P"] = logit(d.prev)
         d["lwords"] = np.log(d.words)
         res = {"by_gen": d.groupby("gen")[FEATS].mean().round(3).to_dict(orient="list")}
-        # reader models: features of the text READ, generations 2-7 only (gen 1 all read the DSM)
+        # Use generations 2-7; all generation-1 readers received the DSM text.
         r = d[d.gen >= 2].copy()
         Z = ["dsm_n", "extra_n", "threshold", "common", "you", "hedge", "lwords"]
         for z in Z:

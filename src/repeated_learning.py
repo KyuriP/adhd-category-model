@@ -1,7 +1,9 @@
-"""Repeated exchange under three rules: boundary copying, and two learners that only see
-examples and labels (fixed step, and step scaled by the error). The label-only rules never
-look at the source's boundary. In 2D they update a linear classifier (w, b), normalise
-both together, then move back toward the initial angle and offset.
+"""Compare boundary copying with two rules that learn from examples and labels.
+
+Copying uses the teacher's boundary. The perceptron and margin rules use only
+examples and labels, with a fixed or error-scaled step. When orientation is
+free, they update the classifier normal and offset, then normalise both.
+After each exchange, lay agents move back toward their initial boundary.
 """
 from pathlib import Path
 import sys
@@ -13,6 +15,7 @@ from network_model import build, place_experts
 
 
 def learn(b, phi, x, labels, rule, eta=.28, step=.05, aligned=False, bt=None, pt=None):
+    """Update on disagreements; only 'copy' uses teacher parameters bt and pt."""
     for j in range(labels.shape[1]):
         u=np.stack([np.cos(phi),np.sin(phi)],axis=-1)
         projected=(u*x[:,j]).sum(axis=-1)
@@ -36,8 +39,10 @@ def learn(b, phi, x, labels, rule, eta=.28, step=.05, aligned=False, bt=None, pt
             else:raise ValueError(rule)
             scale=np.linalg.norm(new_w,axis=-1)
             if np.any(scale<1e-12):raise FloatingPointError('zero classifier normal')
+            # Scale the offset with the normal to preserve the boundary.
             new_b=new_b/scale
             angle=np.arctan2(new_w[:,1],new_w[:,0])
+            # Express the new angle by the shortest rotation from the old one.
             new_phi=phi+np.arctan2(np.sin(angle-phi),np.cos(angle-phi))
         b=np.where(disagree,new_b,b);phi=np.where(disagree,new_phi,phi)
     return b,phi
@@ -46,6 +51,7 @@ def learn(b, phi, x, labels, rule, eta=.28, step=.05, aligned=False, bt=None, pt
 def run(rule='copy', aligned=False, kind='complete', N=200, R=20, T=600,
         q=.5, lam=.1, f=0., placement='random', source_b=None,
         mu=.85, spread=.31, eta=.28, step=.05, seed=71):
+    """Run repeated peer exchanges with optional fixed expert sources."""
     graphs,deg,nb=build(kind,N,R,seed)
     ex=place_experts(graphs,deg,f,placement,np.random.default_rng(seed+10000)).ravel()
     rng=np.random.default_rng(seed)
@@ -58,7 +64,7 @@ def run(rule='copy', aligned=False, kind='complete', N=200, R=20, T=600,
         if source_b is None:source_b=ndtri(.95)
         b[ex]=source_b;phi[ex]=np.pi/4
     start_prev=ndtr(-prior_b).reshape(R,N)
-    window=120
+    window=120  # Compare the final 120 rounds with the preceding 120.
     totals_b=np.zeros(M);totals_p=np.zeros(M)
     previous_p=np.zeros(M);trace=[]
     for t in range(T+1):

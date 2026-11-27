@@ -1,7 +1,8 @@
-"""Parameter and model recovery.
-Synthetic experiments of the size of Study 3 (220 chains, 7 generations) are generated from the fitted
-partial-copying model and from the fitted no-lineage model, and each is refit with both models using the
-same moments, weights and optimiser as fit.py. -> ../results/recovery.json
+"""Check parameter and model recovery in synthetic Study 3 experiments.
+
+Generate 220 chains of seven generations from the fitted partial-copying and
+no-lineage models. Refit each experiment with both models, using the same
+moments, weights and optimiser as fit.py. Writes ../results/recovery.json.
 """
 import sys, json
 sys.path.insert(0, ".")
@@ -17,7 +18,7 @@ NAMES = F.NAMES
 
 def synth_targets(params, variant, seed):
     s = summarise(simulate(params, variant, chains=220, seed=seed))
-    t = dict(T3)                                   # keep the data's standard errors and n
+    t = dict(T3)  # Retain the observed-data standard errors and sample size.
     for k in "VSP":
         t[k + "_mean"] = np.asarray(s[k + "_mean"]).tolist()
         t[k + "_lag1"] = float(s[k + "_lag1"])

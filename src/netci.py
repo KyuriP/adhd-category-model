@@ -1,6 +1,9 @@
-"""Monte Carlo intervals for the main network numbers: 40 scale-free networks of 200 agents, q = 0.5,
-lambda = 0.1, 300 rounds. The same networks are used in every condition, so differences are paired.
--> ../results/netci.json"""
+"""Estimate Monte Carlo intervals for the main network comparisons.
+
+Run 40 scale-free networks of 200 agents for 300 rounds, with q = 0.5 and
+lambda = 0.1. Reuse the networks across conditions so differences are paired.
+Writes ../results/netci.json.
+"""
 import sys, json
 sys.path.insert(0, ".")
 import numpy as np

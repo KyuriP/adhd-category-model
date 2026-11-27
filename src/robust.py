@@ -1,5 +1,4 @@
-"""Robustness of the network results: sensitivity to q and lambda, network size, other topologies;
-and a quantitative prediction of the size of the drift."""
+"""Check network results across q, lambda, population sizes and graph types."""
 import json, sys, numpy as np
 sys.path.insert(0, ".")
 from scipy.stats import norm
@@ -9,7 +8,7 @@ out = {}
 m = lambda r: float(r["final_prev"].mean())
 se = lambda r: float(r["final_prev"].std() / np.sqrt(len(r["final_prev"])))
 
-# 1. sensitivity of expert placement to q and lambda (scale-free, 5% experts)
+# Vary q and lambda on scale-free networks with 5% experts.
 QS, LS = [0.2, 0.35, 0.5, 0.7, 0.9], [0.02, 0.05, 0.1, 0.2, 0.4]
 out["sens"] = {"q": QS, "lam": LS, "none": [], "random": [], "hubs": []}
 for lam in LS:
@@ -21,7 +20,7 @@ for lam in LS:
     for k in rows: out["sens"][k].append(rows[k])
     print("lam", lam, {k: np.round(v, 3).tolist() for k, v in rows.items()}, flush=True)
 
-# 3a. network size
+# Compare network sizes.
 out["size"] = {"N": [100, 200, 500, 1000], "none": [], "random": [], "hubs": []}
 for N in out["size"]["N"]:
     R = 20 if N <= 200 else (10 if N == 500 else 6)
@@ -30,7 +29,7 @@ for N in out["size"]["N"]:
         out["size"][pl].append([m(r), se(r)])
     print("N", N, {k: np.round(out["size"][k][-1], 4).tolist() for k in ("none", "random", "hubs")}, flush=True)
 
-# 3b. other topologies, 5% experts
+# Compare graph types with 5% experts.
 out["topo"] = {}
 for kind, pls in (("scalefree", ["random", "hubs"]), ("sfclustered", ["random", "hubs"]), ("modular", ["random", "hubs", "onecomm"]),
                   ("ring", ["random"]), ("complete", ["random"])):

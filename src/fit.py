@@ -1,4 +1,4 @@
-"""Fit chain-model variants to Study 2 and Study 3 by simulated method of moments."""
+"""Fit chain models to Studies 2 and 3 using the simulated method of moments."""
 import json, sys, time
 import numpy as np
 from scipy.optimize import differential_evolution
@@ -14,6 +14,7 @@ def parameter_names(variant):
 
 
 def loss(p, t, variant, use_lag, chains=3000, seed=7):
+    """Sum squared moment discrepancies scaled by their observed standard errors."""
     generations=len(t['V_mean'])
     out=simulate(p, variant, chains=chains, seed=seed, generations=generations)
     s = summarise({k:v[:,:generations] for k,v in out.items()})

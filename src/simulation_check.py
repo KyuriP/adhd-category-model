@@ -1,5 +1,7 @@
 """Re-evaluate the fitted losses with 20,000 chains at three new seeds.
-Same data, so this only checks simulation noise, not out-of-sample fit.
+
+The empirical targets are unchanged, so this checks simulation noise rather
+than fit to new data.
 """
 import json,sys
 from pathlib import Path

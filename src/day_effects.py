@@ -1,11 +1,9 @@
-"""Is the generational drift a day/sample effect?
+"""Check whether sample composition or collection timing could explain drift.
 
-1. Composition: do participant characteristics change across generations?
-2. Adjustment: does the drift (linear trend over generations) shrink when we
-   control for those characteristics?
-3. Within-generation timing: inside a generation, do ratings depend on the hour
-   of day or on which day (for generations collected over several days)?
-All models use chain-clustered standard errors.
+Compare participant characteristics across generations, then estimate linear
+generational trends with and without adjustment for those characteristics.
+Within each generation, also test associations with the hour and day of
+participation. The regression models use standard errors clustered by chain.
 """
 import json, sys
 import numpy as np, pandas as pd
@@ -41,7 +39,7 @@ for s in (2, 3):
     covs = ["age", "female", "past_dx", "nhs", "know_tx", "know_wait", "follows_nd"]
     res = {"composition": {}, "trend": {}, "within": {}}
 
-    # 1. composition by generation
+    # Compare participant characteristics across generations.
     for c in covs:
         g = x.groupby("gen")[c].mean()
         if c == "age":
@@ -50,7 +48,7 @@ for s in (2, 3):
             p = stats.chi2_contingency(pd.crosstab(x.gen, x[c]))[1]
         res["composition"][c] = {"by_gen": g.round(3).tolist(), "p": float(p)}
 
-    # 2. drift with and without covariates (linear in generation, gens 2-7 vs 1 handled by trend)
+    # Estimate a linear generational trend with and without covariates.
     xx = x.dropna(subset=covs + ["P"])
     for y in ("V", "S", "P"):
         f0 = f"{y} ~ gen + C(cond)"
@@ -61,7 +59,7 @@ for s in (2, 3):
                            "adjusted": [float(m1.params["gen"]), *m1.conf_int().loc["gen"].tolist()],
                            "cov_p": {c: float(m1.pvalues[c]) for c in covs}}
 
-    # 3. within-generation timing (generation x condition fixed effects)
+    # Compare timing within generation-by-condition groups.
     for y in ("V", "S", "P"):
         m = smf.ols(f"{y} ~ C(gen)*C(cond) + hour + day_in_gen", x.dropna(subset=[y])).fit(
             cov_type="cluster", cov_kwds={"groups": x.dropna(subset=[y]).chain})

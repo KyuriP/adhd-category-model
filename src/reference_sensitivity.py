@@ -1,6 +1,8 @@
-"""Refit the chain models at diagnostic references of 2.5%, 5% and 10%,
-and rerun the expert-placement comparison at each reference.
-Same targets, bounds and search budget as the main fits; failed fits are kept in the output.
+"""Compare diagnostic prevalence references of 2.5%, 5% and 10%.
+
+Refit the chain models and repeat the expert-placement comparison at each
+reference, using the main fits' targets, bounds and search budget. Fits that
+do not converge remain in the output.
 """
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed

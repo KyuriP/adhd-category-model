@@ -1,4 +1,7 @@
-"""Network experiments with the Study-3-fitted parameters. Writes results/network.json."""
+"""Run network comparisons with the fixed settings in network_model.py.
+
+Writes ../results/network.json.
+"""
 import json, sys
 import numpy as np
 import networkx as nx
@@ -9,7 +12,7 @@ TOPO = ["complete", "ring", "star", "scalefree"]
 ms = lambda a: [float(np.mean(a)), float(np.std(a) / np.sqrt(len(a)))]     # mean, SE over replicates
 out = {}
 
-# E1 peer interaction alone: does the category broaden without any expert or seed?
+# Check drift under peer interaction alone, without experts or a campaign.
 out["ratchet"] = {}
 for q in ["base", 0.5, 0.9]:
     for lam in [0.0, 0.1]:
@@ -17,7 +20,7 @@ for q in ["base", 0.5, 0.9]:
             r = run(k, f=0, lam=lam, pos_frac=q, T=300, seed=1)
             out["ratchet"][f"{q}|{lam}|{k}"] = ms(r["final_prev"]) + [float(r["mean_prev_t"][0])]
 
-# E2 how many DSM-anchored experts hold the boundary?
+# Vary the fraction of experts fixed at the DSM boundary.
 out["experts"] = {}
 FS = [0, 0.02, 0.05, 0.1, 0.2, 0.4]
 for q in [0.5, "base"]:
@@ -26,7 +29,7 @@ for q in [0.5, "base"]:
             r = run(k, f=f, lam=0.1, pos_frac=q, T=300, seed=2)
             out["experts"][f"{q}|{k}|{f}"] = ms(r["final_prev"])
 
-# E3 where should experts sit? 5% experts, hubs vs random vs periphery
+# Compare hub, random and peripheral placement with 5% experts.
 out["placement"] = {}
 for k in ["scalefree", "star"]:
     for pl in ["random", "hubs", "periphery"]:
@@ -34,7 +37,7 @@ for k in ["scalefree", "star"]:
             r = run(k, f=0.05, placement=pl, lam=lam, T=400, seed=3)
             out["placement"][f"{k}|{pl}|{lam}"] = ms(r["final_prev"])
 
-# E4 one-off campaign: everyone reads the DSM once, then only peers
+# Compare peer exchange with and without an initial DSM-reading campaign.
 out["campaign"] = {}
 for k in ["complete", "ring"]:
     for lam in [0.0, 0.05, 0.2]:
@@ -42,7 +45,7 @@ for k in ["complete", "ring"]:
         r0 = run(k, f=0, lam=lam, campaign=False, T=60, seed=4)
         out["campaign"][f"{k}|{lam}"] = {"with": r["mean_prev_t"].tolist(), "without": r0["mean_prev_t"].tolist()}
 
-# E5 pockets: implied prevalence by graph distance to the nearest expert (5% experts)
+# Group implied prevalence by distance to the nearest expert, with 5% experts.
 out["distance"] = {}
 for k in ["ring", "scalefree"]:
     r = run(k, f=0.05, lam=0.1, T=300, seed=5, return_state=True)

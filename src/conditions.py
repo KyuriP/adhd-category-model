@@ -1,10 +1,10 @@
-"""Same-day comparisons (Table S4).
+"""Compare conditions collected on the same days (Table S4).
 
-Study 2: examples vs words instruction, both run on the same days. Slope per generation by
-condition and the difference, SEs clustered by chain.
-Study 4: criteria vs a gen-7 Study 2 text on one day. Observed difference vs what the
-Study 2 and Study 3 fits predict.
--> ../results/conditions.json
+For Study 2, estimate generational slopes under the examples and words
+instructions, and their difference, with standard errors clustered by chain.
+For Study 4, compare responses to the criteria and a generation-7 Study 2 text
+with predictions from the Study 2 and Study 3 fits.
+Writes ../results/conditions.json.
 """
 import sys, json
 sys.path.insert(0, ".")

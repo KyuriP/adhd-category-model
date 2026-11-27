@@ -1,4 +1,4 @@
-"""Does a text keep the DSM's strictness cues, and do readers of such texts draw stricter boundaries?"""
+"""Track strictness cues in texts and their association with readers' boundaries."""
 import sys, json, re, numpy as np, pandas as pd
 from scipy import stats
 import statsmodels.formula.api as smf
@@ -9,7 +9,7 @@ def logit(p): p=np.clip(p,0.5,99.5)/100; return np.log(p/(1-p))
 df=load(); out={}
 for s in (2,3):
     d=df[(df.study==s)].copy(); d['P']=logit(d.prev); d['V']=(d.vincent_dx>=4).astype(int)
-    d['cue']=d.stim.str.count(PAT)  # cues in the text this person READ
+    d['cue']=d.stim.str.count(PAT)  # Cues in the text this participant read.
     d['any']=(d.cue>0).astype(int)
     share=d.groupby('gen')['any'].mean()
     r=d[d.gen>=2]
@@ -20,7 +20,7 @@ for s in (2,3):
       V_or=float(np.exp(mV.params['any'])),V_ci=np.exp(mV.conf_int().loc['any']).tolist(),V_p=float(mV.pvalues['any']),
       n=int(len(r)), n_any=int(r['any'].sum()))
     print(s, json.dumps(out[s]))
-    # retention: given writer read cues, did they keep them?
+    # Check whether writers retained cues from the text they read.
     nxt=d[['chain','gen','any']].copy(); nxt['gen']-=1
     m=d.merge(nxt,on=['chain','gen'],suffixes=('','_wrote'))
     print('  P(wrote cue | read cue) by gen:', m.groupby(['gen','any'])['any_wrote'].mean().unstack().round(2).to_dict())

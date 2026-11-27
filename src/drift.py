@@ -1,11 +1,14 @@
-"""Direction of drift under example-based exchange (Fig 2).
+"""Compare simulated drift with the small-gap prediction (Fig 2).
 
-When agents exchange labelled examples of which a share q are positive cases, a
-population whose category covers a share pi of people drifts broader when q > pi and
-narrower when q < pi.  Small-gap argument: for a pair with boundaries b1 < b2 the strict
-agent is corrected on a positive example with probability q*G/(1-Phi(b1)) and the broad
-agent on a negative one with probability (1-q)*G/Phi(b2), G = Phi(b2)-Phi(b1).  With
-b1 ~ b2 the net drift of b is proportional to (1-q)/(1-pi) - q/pi, which is zero at pi = q.
+Let q be the share of positive examples and pi the category's implied
+prevalence. The small-gap approximation predicts broadening when q > pi and
+narrowing when q < pi.
+
+For aligned boundaries b1 < b2, the strict agent is corrected by a positive
+example with probability q*G/(1-Phi(b1)), and the broad agent by a negative
+example with probability (1-q)*G/Phi(b2), where G = Phi(b2)-Phi(b1).
+When b1 is close to b2, the net drift of b is proportional to
+(1-q)/(1-pi) - q/pi, which is zero at pi = q.
 """
 import json, sys, numpy as np, networkx as nx
 sys.path.insert(0, ".")
@@ -14,7 +17,7 @@ from network_model import run, examples, FIT
 from chain_model import PHI_DSM
 
 out = {}
-# 1. one-round drift over a grid of initial prevalence and positive share
+# Measure one-round drift across initial prevalence and positive-example share.
 def one_round(pi0, q, M=40000, seed=0):
     rng = np.random.default_rng(seed)
     b = norm.ppf(1 - pi0) + FIT["s_b"] * rng.standard_normal(M)
@@ -32,7 +35,7 @@ PI = [0.05, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95]
 Q = [0.05, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95]
 out["grid"] = {"pi": PI, "q": Q, "dprev": [[one_round(p, q)[0] for p in PI] for q in Q],
                "db": [[one_round(p, q)[1] for p in PI] for q in Q]}
-# sign agreement with the small-gap prediction, using the population's mean prevalence
+# Compare drift signs with the small-gap prediction at each grid value.
 agree = tot = 0
 for i, q in enumerate(Q):
     for j, p in enumerate(PI):
@@ -40,19 +43,19 @@ for i, q in enumerate(Q):
         tot += 1; agree += (np.sign(-out["grid"]["db"][i][j]) == np.sign(q - p))
 out["grid"]["sign_agreement"] = [int(agree), int(tot)]
 
-# 2. equilibrium prevalence vs q with reversion to the fitted lay prior (no experts)
+# Vary q with reversion to the fitted lay prior and no experts.
 QS = [0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 0.9]
 out["equil"] = {str(lam): [float(run("complete", f=0, lam=lam, pos_frac=q, T=300, seed=1)["final_prev"].mean()) for q in QS] for lam in (0.1, 0.02)}
 out["equil"]["q"] = QS
 r0 = run("complete", f=0, lam=1.0, T=5, seed=1); out["equil"]["prior"] = float(r0["mean_prev_t"][0])
 
-# 3. expert dose-response by placement on scale-free networks
+# Vary the expert fraction and placement on scale-free networks.
 FS = [0.01, 0.02, 0.05, 0.1, 0.2]
 out["dose"] = {pl: [float(run("scalefree", f=f, placement=pl, lam=0.1, T=300, seed=3)["final_prev"].mean()) for f in FS] for pl in ("hubs", "random")}
 out["dose"]["f"] = FS
 out["dose"]["none"] = float(run("scalefree", f=0, lam=0.1, T=300, seed=3)["final_prev"].mean())
 
-# 4. one illustrative network, same graph, experts at hubs vs at random
+# Illustrate hub and random expert placement on the same network.
 out["net"] = {}
 for pl in ("hubs", "random"):
     r = run("scalefree", N=40, R=1, T=300, f=0.1, placement=pl, lam=0.1, seed=11, return_state=True)

@@ -1,4 +1,4 @@
-"""Expert placement again, but with the parameters from the main chain fit instead of the rounded ones."""
+"""Repeat the expert-placement comparison using the unrounded main chain estimates."""
 import json,sys
 sys.path.insert(0,'.')
 import network_model as nm

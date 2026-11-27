@@ -1,42 +1,36 @@
-"""Chain-mode version of the linear-boundary convention model.
+"""Boundary learning along transmission chains.
 
-Each agent holds a linear boundary in a 2D trait space (x1 = inattention,
-x2 = hyperactivity), parameterised by angle phi and offset b: a point x is
-'ADHD' if u(phi).x > b.  The population of people is x ~ N(0, I), so the
-fraction of the population an agent counts as ADHD is 1 - Phi(b).
+An agent labels a point x as ADHD when u(phi).x > b. The two dimensions
+represent inattention and hyperactivity. With x ~ N(0, I) and a unit normal
+u, the fraction labelled ADHD is 1 - Phi(b).
 
-Transmission is the same update rule as the naming-game model, but run down
-a chain instead of between peers: agent k starts from its own prior boundary,
-sees n examples written by agent k-1 (the teacher), and on every example
-where its own label disagrees with the teacher's label it moves its
-(phi, b) a fraction eta of the way toward the teacher's.  Generation 1's
-teacher is the DSM boundary.
+Each learner starts from its own prior and reads n examples from the previous
+generation. On disagreement, its angle and offset move a fraction eta towards
+the teacher's boundary. This rule assumes access to the teacher's boundary,
+not just its labels. The first teacher is the diagnostic reference boundary.
 
-Variants
-  'balanced'  : every text shows n/2 positive and n/2 negative examples
-  'positive'  : the DSM text is balanced (it states a threshold), lay texts
-                from generation 2 on only show positive examples (symptom
-                lists), so a learner who is already more inclusive than the
-                teacher never disagrees and never moves
-  'register'  : no lineage. From generation 2 on every learner is taught by a
-                generic 'lay' boundary b_lay shared by all chains (tests
-                whether a population-wide shift explains the data as well)
+Balanced texts contain n // 2 positive examples. The 'positive' and 'base'
+variants use only positive cases or population-rate sampling after generation
+1. With positive-only texts, a learner whose category contains all the
+teacher's positive cases receives no corrective feedback. The 'register'
+variant replaces the preceding learner with a shared lay boundary; in
+'register_trend', that shared boundary changes across generations.
 
-Measurement
-  prevalence report: logit(report) = logit(1 - Phi(b)) + N(0, sig_p)
-  Vincent >= 4     : u.xV - b + N(0, sig_r) > 0, xV = (v, v)
-  self >= 4        : u.x_self - b + c_s + N(0, sig_r) > 0, x_self ~ N(0, I)
+Prevalence reports are on the logit scale with Gaussian noise of SD sig_p.
+Vincent and self-diagnosis are binary outcomes corresponding to ratings >= 4,
+with Gaussian decision noise of SD sig_r. Vincent is at (v, v); self traits
+are drawn from N(0, I), with c_s added to the self-diagnosis score.
 """
 import numpy as np
 from scipy.stats import norm, truncnorm
 
-B_DSM = norm.ppf(0.95)          # DSM boundary: ~5% of population
+B_DSM = norm.ppf(0.95)          # Model reference: 5% of the trait population
 PHI_DSM = np.pi / 4
 N_GEN = 7
 
 
 def _examples(rng, phi_t, b_t, n, positive_only):
-    """Points labelled by the teacher. Returns x (C, n, 2), label (C, n)."""
+    """Sample labelled examples: x has shape (C, n, 2), labels (C, n)."""
     C = phi_t.shape[0]
     u = np.stack([np.cos(phi_t), np.sin(phi_t)], -1)          # (C,2)
     w = np.stack([-np.sin(phi_t), np.cos(phi_t)], -1)
@@ -46,7 +40,7 @@ def _examples(rng, phi_t, b_t, n, positive_only):
         lab = np.zeros((C, n), bool)
         lab[:, : n // 2] = True
     U = rng.random((C, n))
-    # truncated normal along u: above b for positives, below for negatives
+    # Sample above or below the teacher's boundary along its normal.
     pb = norm.cdf(b_t)[:, None]
     t = np.where(lab, norm.ppf(pb + U * (1 - pb)), norm.ppf(U * pb))
     t = np.clip(t, -8, 8)
@@ -57,6 +51,11 @@ def _examples(rng, phi_t, b_t, n, positive_only):
 
 def simulate(p, variant="balanced", n=10, chains=4000, seed=1, generations=N_GEN,
              diagnostic_prev=0.05):
+    """Simulate independent chains from a diagnostic reference.
+
+    p = (mu_b, s_b, eta, sig_p, v, sig_r, c_s), with b_lay and trend appended
+    for the shared-source variants. P contains logits; V and S are binary.
+    """
     if not 0 < diagnostic_prev < 1:
         raise ValueError("diagnostic_prev must lie strictly between zero and one")
     mu_b, s_b, eta, sig_p, v, sig_r, c_s = p[:7]
@@ -76,12 +75,12 @@ def simulate(p, variant="balanced", n=10, chains=4000, seed=1, generations=N_GEN
             phi_t = np.full(C, PHI_DSM)
             b_t = np.full(C, b_lay + trend * (g - 1))
         pos_only = variant == "positive" and g > 0
-        if variant == "base" and g > 0:      # lay texts sample people at the population base rate
+        if variant == "base" and g > 0:      # Lay examples follow the population base rate.
             from network_model import examples
             x, lab = examples(rng, phi_t, b_t, n, "base")
         else:
             x, lab = _examples(rng, phi_t, b_t, n, pos_only)
-        for j in range(n):                                     # sequential nudges
+        for j in range(n):                  # Update after each example.
             u = np.stack([np.cos(phi), np.sin(phi)], -1)
             mine = (x[:, j] * u).sum(-1) > b
             dis = mine != lab[:, j]
@@ -99,6 +98,7 @@ def simulate(p, variant="balanced", n=10, chains=4000, seed=1, generations=N_GEN
 
 
 def lag1(a):
+    """Adjacent-generation correlation after removing generation means."""
     a = a - a.mean(0, keepdims=True)
     x, y = a[:, :-1].ravel(), a[:, 1:].ravel()
     sx, sy = x.std(), y.std()
