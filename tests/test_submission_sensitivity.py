@@ -1,4 +1,4 @@
-"""Checks for the reference refits, the label-only rules and the matched populations."""
+"""Check reference changes, learning from labels and matched initial populations."""
 from pathlib import Path
 import sys
 import unittest

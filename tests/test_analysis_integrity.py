@@ -1,4 +1,4 @@
-"""Sanity checks on the sample, targets and model."""
+"""Check sample cleaning, target estimates and model behaviour."""
 import os
 from pathlib import Path
 import sys

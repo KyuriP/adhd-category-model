@@ -1,4 +1,4 @@
-"""Checks for the gen-8 reading, the trend model and the gens 1-5 targets."""
+"""Check the extra reader, source trends and targets for generations 1 to 5."""
 from pathlib import Path
 import sys, unittest
 import numpy as np
