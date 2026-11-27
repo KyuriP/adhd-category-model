@@ -1,4 +1,4 @@
-"""Fig 3 (learning rules) and the related supplementary tables, from saved results."""
+"""Generate the learning-rule figure and related supplementary tables from saved results."""
 import json
 from pathlib import Path
 import numpy as np

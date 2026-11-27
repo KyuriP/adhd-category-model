@@ -1,11 +1,11 @@
-"""Writes figures.tex (all figures, pgfplots/TikZ) from ../results/*.json.
+"""Generate figures.tex with pgfplots/TikZ from ../results/*.json.
 Colours: blue = model / hubs, orange = alternative / strict, grey = baseline.
 """
 import json
 import numpy as np
 from scipy.stats import norm
 
-# Fig 1 is hand-drawn
+# Figure 1 is drawn directly in TikZ.
 CONCEPT = r'''\newcommand{\figconcept}{%
 \begin{tikzpicture}[font=\sffamily\scriptsize,>=stealth]
 \node[anchor=west,font=\sffamily\footnotesize] at (0,4.75) {\textbf{Partial copying.} Each reader combines the explanation with their own initial view.};
@@ -88,7 +88,7 @@ o.append(f'\\addplot[black!45,densely dotted] coordinates {{(0,{100 * E["prior"]
 o.append(lab(92, 100 * E['0.02'][-1], '$\\lambda=0.02$', 'cA') + lab(92, 100 * E['0.1'][-1], '$\\lambda=0.1$', 'cA!70') + lab(2, 100 * E['prior'] + 0.2, 'initial views', 'black!60', anchor='south west'))
 o.append('\\end{groupplot}\n\\end{tikzpicture}}\n\n')
 
-# chain figure: distributions by generation + data against simulated experiments
+# Chain figure: distributions by generation, with observed and simulated responses.
 FD = json.load(open(R + 'figure_data.json'))
 RG = FD['ridge']; rx = [100 * x for x in RG['x']]; top = max(max(d) for d in RG['dens'] + [RG['prior']]); sc = 1.45 / top
 o.append('\\newcommand{\\figmech}{%\n\\begin{tikzpicture}[font=\\sffamily\\footnotesize]\n\\begin{groupplot}[pub,group style={group size=2 by 2,horizontal sep=2.4cm,vertical sep=2.1cm},width=7.2cm,height=5.8cm]\n')
@@ -234,7 +234,7 @@ e = [r['eta'] for r in P]; L = np.array([r['loss'] for r in P]); L = L - L.min()
 o.append('\\newcommand{\\figprofile}{%\n\\begin{tikzpicture}[font=\\sffamily\\footnotesize]\n\\begin{axis}[pub,width=7cm,height=5.2cm,xlabel={Learning rate $\\eta$},ylabel={Loss above the best fit},ymin=0,ymax=70,xmin=-0.02,xmax=0.83]\n'
          + f'\\addplot[cA,mark=*,mark size=1.3pt] coordinates {{{co(e, L)}}};\n' + '\\end{axis}\n\\end{tikzpicture}}\n')
 part2 = ''.join(o).replace('ymax=70', f'ymax={max(10, float(L.max()) * 1.15):.2f}')
-# Derive the conceptual chain bars from the current fit rather than an earlier calibration.
+# Use the current fit for the bars in the conceptual chain figure.
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))

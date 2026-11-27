@@ -1,4 +1,4 @@
-"""Writes supp.tex (supplementary tables) from ../results. Figures come from make_figs.py."""
+"""Generate supp.tex from ../results. Figures come from make_figs.py."""
 import json, numpy as np
 R='../results/'; rb=json.load(open(R+'robust.json')); ds=json.load(open(R+'drift_size.json')); ps=json.load(open(R+'param_se.json'))
 co=lambda xs,ys: ' '.join(f'({x:g},{y:.3g})' for x,y in zip(xs,ys))
@@ -147,7 +147,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from sensitivity_material import supplement, NETWORK_SUPPLEMENT_FIGURE
 text += supplement()
 
-# Keep all supplementary content in one flat, numbered appendix.
+# Arrange the supplementary notes, tables and figures in one numbered appendix.
 blocks = list(re.finditer(r'\\begin\{(table|figure)\}\[htbp\].*?\\end\{\1\}', text, flags=re.S))
 by_label = {re.search(r'\\label\{([^}]+)\}', m.group()).group(1): m.group() for m in blocks}
 assert len(by_label) == 14
