@@ -1,0 +1,189 @@
+{
+  "study": "3clean",
+  "variant": "positive",
+  "use_lag": true,
+  "generations": 7,
+  "diagnostic_prev": 0.05,
+  "loss": 33.25111106386022,
+  "params": {
+    "mu_b": 0.8801778949712409,
+    "s_b": 0.19890023337344298,
+    "eta": 0.24703882583266268,
+    "sig_p": 1.149088637531504,
+    "v": 0.5202288978903515,
+    "sig_r": 0.4579206257791037,
+    "c_s": -0.2664284715115306
+  },
+  "pred": {
+    "P_mean": [
+      -1.7070759154304982,
+      -1.4428279982309558,
+      -1.3744627109416152,
+      -1.3551838179599351,
+      -1.3502618109832663,
+      -1.3486682375705947,
+      -1.348965361111116
+    ],
+    "P_sd": [
+      1.1956452927526184,
+      1.1896328341952218,
+      1.1819861662490598,
+      1.1790115128323726,
+      1.1780052017972438,
+      1.1778253651298305,
+      1.177659101098999
+    ],
+    "P_lag1": 0.020120050782401228,
+    "b_mean": [
+      1.017449333153302,
+      0.8706075529161471,
+      0.8323034882403603,
+      0.8215075473062287,
+      0.8187677082193854,
+      0.817868412344502,
+      0.8180516397822836
+    ],
+    "b_lag1": 0.3647392325070074,
+    "V_mean": [
+      0.2717617166438819,
+      0.3795357117353355,
+      0.40998073707974514,
+      0.4188238915857327,
+      0.42103353839416185,
+      0.4218571774589052,
+      0.4216410850696241
+    ],
+    "V_lag1": 0.02527481817559303,
+    "S_mean": [
+      0.12473930979360175,
+      0.15364358577446163,
+      0.16139628582240212,
+      0.16357077035580228,
+      0.16410810990152466,
+      0.16429615700724884,
+      0.1642427153055617
+    ],
+    "S_lag1": 0.0033801619676242186
+  },
+  "optimizer": {
+    "nit": 181,
+    "nfev": 15288,
+    "converged": true,
+    "message": "Optimization terminated successfully.",
+    "optimizer_seed": 3,
+    "maxiter": 300,
+    "popsize": 12,
+    "tol": 1e-06
+  },
+  "objective": {
+    "estimator": "conditional_population_moments_v1",
+    "chains": 3000,
+    "seed": 7,
+    "target_sha256": "a37622c0e7dffcf3e433ef64dd05fe78685b280a48ef1bebec8ba5e707a0e07b",
+    "bounds": [
+      [
+        -1,
+        3
+      ],
+      [
+        0.01,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0.01,
+        3
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        0.05,
+        3
+      ],
+      [
+        -3,
+        3
+      ]
+    ]
+  },
+  "target_sha256": "a37622c0e7dffcf3e433ef64dd05fe78685b280a48ef1bebec8ba5e707a0e07b",
+  "simulation_check": {
+    "estimator": "conditional_population_moments_v1",
+    "chains_per_seed": 25000,
+    "seeds": [
+      1009,
+      2003,
+      3001,
+      4001,
+      5003,
+      6007,
+      7001,
+      8009
+    ],
+    "losses": [
+      32.72633263767799,
+      32.773326382377554,
+      32.79984267898721,
+      32.7836908301684,
+      32.615261926566916,
+      32.607061402979696,
+      32.9397023390955,
+      32.46334793344736
+    ],
+    "mean_loss": 32.70595051270111,
+    "pooled_loss": 32.70595051270111,
+    "software": {
+      "numpy": "2.3.5",
+      "scipy": "1.17.0"
+    },
+    "pooling": "Moments computed after pooling all latent chains; loss calculated once"
+  },
+  "numerical_checks": {
+    "assessment": "results/fitting_stability/3clean/positive/assessment.json",
+    "assessment_sha256": "3edcb2adc23593ff957d17fcbbee3615c8818415b72e6b49bf7dbb2265c3d480",
+    "assessment_script_sha256": "f75d5ede7bbe36aec55e880e239d93b4c1ce8b32aba5397e012620b0cf9fb557",
+    "selected_search_sha256": "6bf6beef9aa6cc99f1c0b96a52870dba332479c959fb67c0e645b2ded6e9ae21",
+    "agreeing_independent_searches": 3,
+    "max_mcse_observed_se": 0.013690559740782891,
+    "near_bound_parameters": [],
+    "criteria": {
+      "loss_units": 1.0,
+      "rms_prediction_observed_se": 0.1,
+      "max_prediction_observed_se": 0.25,
+      "max_mcse_observed_se": 0.05,
+      "required_independent_searches": 2
+    },
+    "comparison": {
+      "estimator": "conditional_population_moments_v1",
+      "chains_per_seed": 40000,
+      "seeds": [
+        101
+      ],
+      "purpose": "Candidate comparison against the same observed targets"
+    },
+    "fine_simulation_check": {
+      "present": false,
+      "required_for_case": false,
+      "criteria": {
+        "minimum_chains": 12000,
+        "simulation_seed": 17,
+        "loss_units": 1.0,
+        "rms_prediction_observed_se": 0.1,
+        "max_prediction_observed_se": 0.25
+      },
+      "adequate_agreement": false,
+      "candidates": []
+    },
+    "require_fine": false
+  },
+  "source_sha256": "d95d4c357cbe59e71ccc6eaeb654ce5ab0add3b99716d6ea00bc0b9b8bd4570a",
+  "software": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  }
+}

@@ -1,0 +1,1235 @@
+{
+  "fits": [
+    {
+      "reference": 0.025,
+      "variant": "balanced",
+      "params": {
+        "mu_b": 0.8293738406724676,
+        "s_b": 0.2259188706288694,
+        "eta": 0.185284201545318,
+        "sig_p": 1.1506277440208539,
+        "v": 0.5198395473796785,
+        "sig_r": 0.4290222960818448,
+        "c_s": -0.2459804613912799
+      },
+      "loss": 33.65310408431547,
+      "optimizer": {
+        "nit": 188,
+        "nfev": 15876,
+        "converged": true,
+        "message": "Optimization terminated successfully.",
+        "optimizer_seed": 3,
+        "maxiter": 300,
+        "popsize": 12,
+        "tol": 1e-06
+      },
+      "objective": {
+        "estimator": "conditional_population_moments_v1",
+        "chains": 3000,
+        "seed": 7,
+        "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+        "bounds": [
+          [
+            -1,
+            3
+          ],
+          [
+            0.01,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0.01,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            0.05,
+            3
+          ],
+          [
+            -3,
+            3
+          ]
+        ]
+      },
+      "simulation_check": {
+        "estimator": "conditional_population_moments_v1",
+        "chains_per_seed": 25000,
+        "seeds": [
+          1009,
+          2003,
+          3001,
+          4001,
+          5003,
+          6007,
+          7001,
+          8009
+        ],
+        "losses": [
+          33.05035887901242,
+          33.18703074794288,
+          33.22931379218944,
+          33.19021071384508,
+          33.03461983102456,
+          32.9987459254996,
+          33.39659080779545,
+          32.931758108604896
+        ],
+        "mean_loss": 33.112864561344864,
+        "pooled_loss": 33.112864561344864,
+        "software": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0"
+        },
+        "pooling": "Moments computed after pooling all latent chains; loss calculated once"
+      },
+      "numerical_checks": {
+        "assessment": "results/fitting_stability/3adj/balanced_reference0.025/assessment.json",
+        "assessment_sha256": "35a6c53602a45a0206fad5a4516cff7fc93f3bc6cb4cf315c417052afc1d3c0a",
+        "assessment_script_sha256": "40623023dd28c67fc485c1e46fb09e5bf37820e9f67ef07b6ce3e82dc219b7e6",
+        "selected_search_sha256": "75a4c721da83fdb9e199661c82e7848f4698abec61a6bb1995edd1a430e96e74",
+        "agreeing_independent_searches": 3,
+        "max_mcse_observed_se": 0.01618752522402739,
+        "near_bound_parameters": [],
+        "criteria": {
+          "loss_units": 1.0,
+          "rms_prediction_observed_se": 0.1,
+          "max_prediction_observed_se": 0.25,
+          "max_mcse_observed_se": 0.05,
+          "required_independent_searches": 2
+        },
+        "comparison": {
+          "estimator": "conditional_population_moments_v1",
+          "chains_per_seed": 40000,
+          "seeds": [
+            101
+          ],
+          "purpose": "Candidate comparison against the same observed targets"
+        },
+        "fine_simulation_check": {
+          "present": false,
+          "required_for_case": false,
+          "criteria": {
+            "minimum_chains": 12000,
+            "simulation_seed": 17,
+            "loss_units": 1.0,
+            "rms_prediction_observed_se": 0.1,
+            "max_prediction_observed_se": 0.25
+          },
+          "adequate_agreement": false,
+          "candidates": []
+        },
+        "require_fine": false
+      },
+      "fit_sha256": "c6696c17c493f16365f24f6eaaf9f1332996c366ab95b199d3c18eb91d365b52",
+      "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+      "fit_file": "results/fitting_stability/3adj/balanced_reference0.025/fit.json",
+      "prior_at_mean": 0.20344644960884312,
+      "mean_prior": 0.20926168417888164
+    },
+    {
+      "reference": 0.025,
+      "variant": "register_trend",
+      "params": {
+        "mu_b": 0.7438582267217697,
+        "s_b": 0.4796640296344329,
+        "eta": 0.15760796162008733,
+        "sig_p": 1.0196115031688266,
+        "v": 0.5204212731791533,
+        "sig_r": 0.1913457470353564,
+        "c_s": -0.23307872052942302,
+        "b_lay": 1.4712837418577314,
+        "trend": -0.12890076319757882
+      },
+      "loss": 24.591005420911728,
+      "optimizer": {
+        "nit": 414,
+        "nfev": 44820,
+        "converged": true,
+        "message": "Optimization terminated successfully.",
+        "optimizer_seed": 29,
+        "maxiter": 500,
+        "popsize": 12,
+        "tol": 1e-06
+      },
+      "objective": {
+        "estimator": "conditional_population_moments_v1",
+        "chains": 3000,
+        "seed": 7,
+        "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+        "bounds": [
+          [
+            -1,
+            3
+          ],
+          [
+            0.01,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0.01,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            0.05,
+            3
+          ],
+          [
+            -3,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            -0.5,
+            0.5
+          ]
+        ]
+      },
+      "simulation_check": {
+        "estimator": "conditional_population_moments_v1",
+        "chains_per_seed": 25000,
+        "seeds": [
+          1009,
+          2003,
+          3001,
+          4001,
+          5003,
+          6007,
+          7001,
+          8009
+        ],
+        "losses": [
+          24.81838884362804,
+          25.416656634245292,
+          24.852572165444524,
+          24.673730440360497,
+          24.33084231881338,
+          25.14358451288378,
+          25.332839141858756,
+          24.510405798882648
+        ],
+        "mean_loss": 24.81969751990016,
+        "pooled_loss": 24.81969751990016,
+        "software": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0"
+        },
+        "pooling": "Moments computed after pooling all latent chains; loss calculated once"
+      },
+      "numerical_checks": {
+        "assessment": "results/fitting_stability/3adj/register_trend_reference0.025/assessment.json",
+        "assessment_sha256": "8878edb7d0be2c00577022934497f64633a0d38fdc89d9e5b627b1107a986278",
+        "assessment_script_sha256": "fee72e2f5a947874c0034f42d36a3d0dc828a639932b659e5c31417d74610237",
+        "selected_search_sha256": "5669fd6af90160efda9d85defb818b5890e90bc66a50f3437268c0f31ff7e818",
+        "agreeing_independent_searches": 2,
+        "max_mcse_observed_se": 0.036846452362043175,
+        "near_bound_parameters": [],
+        "criteria": {
+          "loss_units": 1.0,
+          "rms_prediction_observed_se": 0.1,
+          "max_prediction_observed_se": 0.25,
+          "max_mcse_observed_se": 0.05,
+          "required_independent_searches": 2
+        },
+        "comparison": {
+          "estimator": "conditional_population_moments_v1",
+          "chains_per_seed": 40000,
+          "seeds": [
+            101
+          ],
+          "purpose": "Candidate comparison against the same observed targets"
+        },
+        "fine_simulation_check": {
+          "present": false,
+          "required_for_case": false,
+          "criteria": {
+            "minimum_chains": 12000,
+            "simulation_seed": 17,
+            "loss_units": 1.0,
+            "rms_prediction_observed_se": 0.1,
+            "max_prediction_observed_se": 0.25
+          },
+          "adequate_agreement": false,
+          "candidates": []
+        },
+        "require_fine": false
+      },
+      "fit_sha256": "e6734dd4dc027a3ddd3724044f38be47d002d0a93dfd34c781d020b2aa463d79",
+      "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+      "fit_file": "results/fitting_stability/3adj/register_trend_reference0.025/fit.json",
+      "prior_at_mean": 0.22848112483568456,
+      "mean_prior": 0.2512079901420105
+    },
+    {
+      "reference": 0.05,
+      "variant": "balanced",
+      "params": {
+        "mu_b": 0.8307159437917975,
+        "s_b": 0.21620442669869766,
+        "eta": 0.28405267091629977,
+        "sig_p": 1.1582525609624843,
+        "v": 0.5163620313440124,
+        "sig_r": 0.44344747364985215,
+        "c_s": -0.25030360459411677
+      },
+      "loss": 31.88745309873136,
+      "optimizer": {
+        "nit": 162,
+        "nfev": 13692,
+        "converged": true,
+        "message": "Optimization terminated successfully.",
+        "optimizer_seed": 3,
+        "maxiter": 300,
+        "popsize": 12,
+        "tol": 1e-06
+      },
+      "objective": {
+        "estimator": "conditional_population_moments_v1",
+        "chains": 3000,
+        "seed": 7,
+        "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+        "bounds": [
+          [
+            -1,
+            3
+          ],
+          [
+            0.01,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0.01,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            0.05,
+            3
+          ],
+          [
+            -3,
+            3
+          ]
+        ]
+      },
+      "simulation_check": {
+        "estimator": "conditional_population_moments_v1",
+        "chains_per_seed": 25000,
+        "seeds": [
+          1009,
+          2003,
+          3001,
+          4001,
+          5003,
+          6007,
+          7001,
+          8009
+        ],
+        "losses": [
+          31.494429437829655,
+          31.562386714961644,
+          31.711761067771267,
+          31.525433751655154,
+          31.459005787379333,
+          31.42665667296217,
+          31.65992250089082,
+          31.461974666632592
+        ],
+        "mean_loss": 31.5267832005046,
+        "pooled_loss": 31.5267832005046,
+        "software": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0"
+        },
+        "pooling": "Moments computed after pooling all latent chains; loss calculated once"
+      },
+      "numerical_checks": {
+        "assessment": "results/fitting_stability/3adj/balanced/assessment.json",
+        "assessment_sha256": "f3151288d368fc994ee471a4fec3290ed85f7f614cbcd15abccf97b7aae2a1be",
+        "assessment_script_sha256": "40623023dd28c67fc485c1e46fb09e5bf37820e9f67ef07b6ce3e82dc219b7e6",
+        "selected_search_sha256": "47bd6e1dc29b9e77d977950e5ea2b0a9f193da9a68e41f13cee55e42ae37e0e3",
+        "agreeing_independent_searches": 3,
+        "max_mcse_observed_se": 0.014115062878287895,
+        "near_bound_parameters": [],
+        "criteria": {
+          "loss_units": 1.0,
+          "rms_prediction_observed_se": 0.1,
+          "max_prediction_observed_se": 0.25,
+          "max_mcse_observed_se": 0.05,
+          "required_independent_searches": 2
+        },
+        "comparison": {
+          "estimator": "conditional_population_moments_v1",
+          "chains_per_seed": 40000,
+          "seeds": [
+            101
+          ],
+          "purpose": "Candidate comparison against the same observed targets"
+        },
+        "fine_simulation_check": {
+          "present": true,
+          "required_for_case": true,
+          "criteria": {
+            "minimum_chains": 12000,
+            "simulation_seed": 17,
+            "loss_units": 1.0,
+            "rms_prediction_observed_se": 0.1,
+            "max_prediction_observed_se": 0.25
+          },
+          "adequate_agreement": true,
+          "candidates": [
+            {
+              "path": "results/fitting_stability/3adj/balanced/search_3_chains12000_sim17.json",
+              "record_sha256": "897eda7f8d8496f1194ff51d4f1933b1a5b0fe20442d4cfcd60e2e68dd282809",
+              "optimizer_seed": 3,
+              "simulation_seed": 17,
+              "chains": 12000,
+              "continuation": 0,
+              "active": true,
+              "superseded_by": null,
+              "optimizer": {
+                "method": "Nelder-Mead",
+                "nit": 166,
+                "nfev": 411,
+                "converged": true,
+                "message": "Optimization terminated successfully."
+              },
+              "difference_from_best": {
+                "loss": 0.04483004686087,
+                "rms_observed_se": 0.05405888639014796,
+                "max_observed_se": 0.22271845126322826
+              },
+              "adequate_agreement": true
+            }
+          ]
+        },
+        "require_fine": true
+      },
+      "fit_sha256": "464c2a11b2a3f90053ab0c2e8307c80e735e05d14a35bac993350340546c1e76",
+      "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+      "fit_file": "results/fit_s3adj_balanced_lag.json",
+      "prior_at_mean": 0.20306705860848084,
+      "mean_prior": 0.20840858082310837
+    },
+    {
+      "reference": 0.05,
+      "variant": "register_trend",
+      "params": {
+        "mu_b": 0.7109536122948719,
+        "s_b": 0.4589875919750599,
+        "eta": 0.26867558781406503,
+        "sig_p": 1.0754163925116225,
+        "v": 0.5257385082057806,
+        "sig_r": 0.26497640290366153,
+        "c_s": -0.2268014462841198,
+        "b_lay": 1.311887346898033,
+        "trend": -0.08158676658794534
+      },
+      "loss": 25.49419315435907,
+      "optimizer": {
+        "nit": 358,
+        "nfev": 38772,
+        "converged": true,
+        "message": "Optimization terminated successfully.",
+        "optimizer_seed": 29,
+        "maxiter": 500,
+        "popsize": 12,
+        "tol": 1e-06
+      },
+      "objective": {
+        "estimator": "conditional_population_moments_v1",
+        "chains": 3000,
+        "seed": 7,
+        "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+        "bounds": [
+          [
+            -1,
+            3
+          ],
+          [
+            0.01,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0.01,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            0.05,
+            3
+          ],
+          [
+            -3,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            -0.5,
+            0.5
+          ]
+        ]
+      },
+      "simulation_check": {
+        "estimator": "conditional_population_moments_v1",
+        "chains_per_seed": 25000,
+        "seeds": [
+          1009,
+          2003,
+          3001,
+          4001,
+          5003,
+          6007,
+          7001,
+          8009
+        ],
+        "losses": [
+          25.490018627551862,
+          25.93266300474557,
+          25.60489943196268,
+          25.290307272795584,
+          25.15755371975245,
+          25.7356036903638,
+          25.836219606311747,
+          25.364637368750085
+        ],
+        "mean_loss": 25.509356239063557,
+        "pooled_loss": 25.509356239063557,
+        "software": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0"
+        },
+        "pooling": "Moments computed after pooling all latent chains; loss calculated once"
+      },
+      "numerical_checks": {
+        "assessment": "results/fitting_stability/3adj/register_trend/assessment.json",
+        "assessment_sha256": "50e225b5be747b1bdb75d6be9f1c2cc4f00e77e4170b52aa26763d3a4039e679",
+        "assessment_script_sha256": "40623023dd28c67fc485c1e46fb09e5bf37820e9f67ef07b6ce3e82dc219b7e6",
+        "selected_search_sha256": "b749692f6591ca4eaa5eb82d6722020ec674a2696ebfdb6810ddada1e2aa776f",
+        "agreeing_independent_searches": 2,
+        "max_mcse_observed_se": 0.027330818224910732,
+        "near_bound_parameters": [],
+        "criteria": {
+          "loss_units": 1.0,
+          "rms_prediction_observed_se": 0.1,
+          "max_prediction_observed_se": 0.25,
+          "max_mcse_observed_se": 0.05,
+          "required_independent_searches": 2
+        },
+        "comparison": {
+          "estimator": "conditional_population_moments_v1",
+          "chains_per_seed": 40000,
+          "seeds": [
+            101
+          ],
+          "purpose": "Candidate comparison against the same observed targets"
+        },
+        "fine_simulation_check": {
+          "present": true,
+          "required_for_case": true,
+          "criteria": {
+            "minimum_chains": 12000,
+            "simulation_seed": 17,
+            "loss_units": 1.0,
+            "rms_prediction_observed_se": 0.1,
+            "max_prediction_observed_se": 0.25
+          },
+          "adequate_agreement": true,
+          "candidates": [
+            {
+              "path": "results/fitting_stability/3adj/register_trend/search_3_chains12000_sim17.json",
+              "record_sha256": "c889f731c5a4c0e9230fc8e2cba9c297535459db8ff8f34998b3f9d08f2839ea",
+              "optimizer_seed": 3,
+              "simulation_seed": 17,
+              "chains": 12000,
+              "continuation": 0,
+              "active": true,
+              "superseded_by": null,
+              "optimizer": {
+                "method": "Nelder-Mead",
+                "nit": 207,
+                "nfev": 572,
+                "converged": true,
+                "message": "Optimization terminated successfully."
+              },
+              "difference_from_best": {
+                "loss": 0.03125826543696064,
+                "rms_observed_se": 0.043334258234095514,
+                "max_observed_se": 0.15478944472857417
+              },
+              "adequate_agreement": true
+            }
+          ]
+        },
+        "require_fine": true
+      },
+      "fit_sha256": "83c44416159a10dce3263e7c61893ece24c360a6098378f165fa7ecd1cb45e4f",
+      "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+      "fit_file": "results/fit_s3adj_register_trend_lag.json",
+      "prior_at_mean": 0.2385564909087577,
+      "mean_prior": 0.2590934707876509
+    },
+    {
+      "reference": 0.1,
+      "variant": "balanced",
+      "params": {
+        "mu_b": 0.8294326513378365,
+        "s_b": 0.16805459436187176,
+        "eta": 0.6695246273345338,
+        "sig_p": 1.1708827072953978,
+        "v": 0.5155328892120787,
+        "sig_r": 0.45636234989557267,
+        "c_s": -0.2503110984860355
+      },
+      "loss": 28.444814338937874,
+      "optimizer": {
+        "nit": 185,
+        "nfev": 15624,
+        "converged": true,
+        "message": "Optimization terminated successfully.",
+        "optimizer_seed": 3,
+        "maxiter": 300,
+        "popsize": 12,
+        "tol": 1e-06
+      },
+      "objective": {
+        "estimator": "conditional_population_moments_v1",
+        "chains": 3000,
+        "seed": 7,
+        "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+        "bounds": [
+          [
+            -1,
+            3
+          ],
+          [
+            0.01,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0.01,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            0.05,
+            3
+          ],
+          [
+            -3,
+            3
+          ]
+        ]
+      },
+      "simulation_check": {
+        "estimator": "conditional_population_moments_v1",
+        "chains_per_seed": 25000,
+        "seeds": [
+          1009,
+          2003,
+          3001,
+          4001,
+          5003,
+          6007,
+          7001,
+          8009
+        ],
+        "losses": [
+          28.451508003529508,
+          28.430828406085745,
+          28.72266127750676,
+          28.404984944791384,
+          28.425423960336555,
+          28.424528959648917,
+          28.38975278557642,
+          28.54431885340828
+        ],
+        "mean_loss": 28.46743679961659,
+        "pooled_loss": 28.46743679961659,
+        "software": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0"
+        },
+        "pooling": "Moments computed after pooling all latent chains; loss calculated once"
+      },
+      "numerical_checks": {
+        "assessment": "results/fitting_stability/3adj/balanced_reference0.1/assessment.json",
+        "assessment_sha256": "b91dafa2132bde761659d5db2784d4a1887b6d6bff059b791e8d3bab2dd368ce",
+        "assessment_script_sha256": "40623023dd28c67fc485c1e46fb09e5bf37820e9f67ef07b6ce3e82dc219b7e6",
+        "selected_search_sha256": "480b0a550bacd58aca2b095682de3b0d5dd79ab9b902cdf62b3d16ea12cf4604",
+        "agreeing_independent_searches": 3,
+        "max_mcse_observed_se": 0.011630579141138738,
+        "near_bound_parameters": [],
+        "criteria": {
+          "loss_units": 1.0,
+          "rms_prediction_observed_se": 0.1,
+          "max_prediction_observed_se": 0.25,
+          "max_mcse_observed_se": 0.05,
+          "required_independent_searches": 2
+        },
+        "comparison": {
+          "estimator": "conditional_population_moments_v1",
+          "chains_per_seed": 40000,
+          "seeds": [
+            101
+          ],
+          "purpose": "Candidate comparison against the same observed targets"
+        },
+        "fine_simulation_check": {
+          "present": false,
+          "required_for_case": false,
+          "criteria": {
+            "minimum_chains": 12000,
+            "simulation_seed": 17,
+            "loss_units": 1.0,
+            "rms_prediction_observed_se": 0.1,
+            "max_prediction_observed_se": 0.25
+          },
+          "adequate_agreement": false,
+          "candidates": []
+        },
+        "require_fine": false
+      },
+      "fit_sha256": "93d2aa5197bf38da66c8921e888e7ea16173fc8658021df8f82a0c67de00f7e8",
+      "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+      "fit_file": "results/fitting_stability/3adj/balanced_reference0.1/fit.json",
+      "prior_at_mean": 0.20342981592449783,
+      "mean_prior": 0.20668930488216136
+    },
+    {
+      "reference": 0.1,
+      "variant": "register_trend",
+      "params": {
+        "mu_b": 0.9731337463148784,
+        "s_b": 0.010498875177332168,
+        "eta": 0.14717303088852635,
+        "sig_p": 1.1904438771057517,
+        "v": 0.5194504725243096,
+        "sig_r": 0.46612173908576066,
+        "c_s": -0.24756221110557783,
+        "b_lay": 0.6063146455545709,
+        "trend": -0.06287410314720004
+      },
+      "loss": 24.37062751200674,
+      "optimizer": {
+        "nit": 479,
+        "nfev": 51840,
+        "converged": true,
+        "message": "Optimization terminated successfully.",
+        "optimizer_seed": 71,
+        "maxiter": 500,
+        "popsize": 12,
+        "tol": 1e-06
+      },
+      "objective": {
+        "estimator": "conditional_population_moments_v1",
+        "chains": 3000,
+        "seed": 7,
+        "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+        "bounds": [
+          [
+            -1,
+            3
+          ],
+          [
+            0.01,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0.01,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            0.05,
+            3
+          ],
+          [
+            -3,
+            3
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            -0.5,
+            0.5
+          ]
+        ]
+      },
+      "simulation_check": {
+        "estimator": "conditional_population_moments_v1",
+        "chains_per_seed": 25000,
+        "seeds": [
+          1009,
+          2003,
+          3001,
+          4001,
+          5003,
+          6007,
+          7001,
+          8009
+        ],
+        "losses": [
+          24.39123853511887,
+          24.37275227728528,
+          24.371995732671486,
+          24.400652886452214,
+          24.375147382652305,
+          24.40758050475443,
+          24.36510847265939,
+          24.456838696762578
+        ],
+        "mean_loss": 24.391699213928696,
+        "pooled_loss": 24.391699213928696,
+        "software": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0"
+        },
+        "pooling": "Moments computed after pooling all latent chains; loss calculated once"
+      },
+      "numerical_checks": {
+        "assessment": "results/fitting_stability/3adj/register_trend_reference0.1/assessment.json",
+        "assessment_sha256": "cdbd4a8431510f1a4137924eefc5c4f51a1df3ae9009efd84bb195e7af3a90a5",
+        "assessment_script_sha256": "f75d5ede7bbe36aec55e880e239d93b4c1ce8b32aba5397e012620b0cf9fb557",
+        "selected_search_sha256": "d08977d18fbdd1b352d45ae2b759439aa401e014a3ab8f127928fc4a36cd3956",
+        "agreeing_independent_searches": 2,
+        "max_mcse_observed_se": 0.004698825776733797,
+        "near_bound_parameters": [
+          "s_b"
+        ],
+        "criteria": {
+          "loss_units": 1.0,
+          "rms_prediction_observed_se": 0.1,
+          "max_prediction_observed_se": 0.25,
+          "max_mcse_observed_se": 0.05,
+          "required_independent_searches": 2
+        },
+        "comparison": {
+          "estimator": "conditional_population_moments_v1",
+          "chains_per_seed": 40000,
+          "seeds": [
+            101
+          ],
+          "purpose": "Candidate comparison against the same observed targets"
+        },
+        "fine_simulation_check": {
+          "present": false,
+          "required_for_case": false,
+          "criteria": {
+            "minimum_chains": 12000,
+            "simulation_seed": 17,
+            "loss_units": 1.0,
+            "rms_prediction_observed_se": 0.1,
+            "max_prediction_observed_se": 0.25
+          },
+          "adequate_agreement": false,
+          "candidates": []
+        },
+        "require_fine": false
+      },
+      "fit_sha256": "69b0a5818c98575726f8237646c515ed2606a5580bf8bba72cc0b7307fcb8c2f",
+      "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+      "fit_file": "results/fitting_stability/3adj/register_trend_reference0.1/fit.json",
+      "prior_at_mean": 0.1652434169403208,
+      "mean_prior": 0.16525674225482234
+    }
+  ],
+  "networks": [
+    {
+      "reference": 0.025,
+      "cases": {
+        "none": [
+          0.2156865527602271,
+          0.209810856849595,
+          0.22355798467556606,
+          0.22805071818471764,
+          0.21965916951301154,
+          0.2173120680775805,
+          0.216387578556398,
+          0.20712179614668647,
+          0.22055914216662129,
+          0.2187870750298411,
+          0.2246253524973658,
+          0.22504074629793744,
+          0.22527876465117966,
+          0.22105410589649654,
+          0.22868138931241616,
+          0.2253002869634366,
+          0.21975938248062235,
+          0.22155664093048558,
+          0.2124936528990619,
+          0.21466143028538656
+        ],
+        "hubs2": [
+          0.17857176099072114,
+          0.18405170700678897,
+          0.18448792386321652,
+          0.19527257620018132,
+          0.19095001801840175,
+          0.18085054710784737,
+          0.1837795644793464,
+          0.17838389742695454,
+          0.18372109586745017,
+          0.18305464600050086,
+          0.19918442715101728,
+          0.1859251807854151,
+          0.1910346864955731,
+          0.18219416604222863,
+          0.18035423422459793,
+          0.18306424398744514,
+          0.19078025227298315,
+          0.19118635699361847,
+          0.17516210937703927,
+          0.18885666695120837
+        ],
+        "random10": [
+          0.1908905341131712,
+          0.19834146617670012,
+          0.19513186028256865,
+          0.180150774878222,
+          0.1743155874328992,
+          0.19129601497648546,
+          0.18829316825530232,
+          0.19916015633714307,
+          0.20546236761305342,
+          0.18098873741618735,
+          0.20153553675897581,
+          0.20423068485316115,
+          0.20194518838485814,
+          0.19980051246158084,
+          0.19595042461749118,
+          0.21108756956134173,
+          0.20097695017537073,
+          0.18240085058514452,
+          0.1991315877727024,
+          0.1897586380530217
+        ],
+        "hubs5": [
+          0.1607150889678805,
+          0.16803720852590345,
+          0.1660654084750058,
+          0.1658101194195872,
+          0.16426468744219855,
+          0.1597748467694219,
+          0.16626614188529318,
+          0.1603559932589187,
+          0.15793725951178555,
+          0.16317662018208198,
+          0.17916663424002993,
+          0.16567724272245388,
+          0.17141014032360305,
+          0.1598764607106796,
+          0.16022825807480456,
+          0.1644434994423401,
+          0.1682618770470069,
+          0.17121258886728277,
+          0.15613496332455662,
+          0.1625910444181303
+        ]
+      },
+      "fit_sha256": "c6696c17c493f16365f24f6eaaf9f1332996c366ab95b199d3c18eb91d365b52",
+      "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+      "settings": {
+        "N": 200,
+        "R": 20,
+        "T": 600,
+        "last_rounds": 120,
+        "q": 0.5,
+        "reversion": 0.1,
+        "seed": 53
+      },
+      "hubs2_advantage_pp": [
+        0.8999127473142278,
+        0.3540207471873723,
+        1.4458047474410831
+      ]
+    },
+    {
+      "reference": 0.05,
+      "cases": {
+        "none": [
+          0.2161724725535051,
+          0.20976626779707339,
+          0.2237651335442962,
+          0.2285165716380338,
+          0.21986376172832683,
+          0.21846811998908933,
+          0.2171557203611072,
+          0.20774299878058136,
+          0.22126642264860452,
+          0.218668586759856,
+          0.22459309302313996,
+          0.22541503561020368,
+          0.22573958719170714,
+          0.22131553285114194,
+          0.2288422890838384,
+          0.22520607996145828,
+          0.22041481113617725,
+          0.22161606082272797,
+          0.21296795876896543,
+          0.2153045658428673
+        ],
+        "hubs2": [
+          0.18216645405280385,
+          0.18635190774159424,
+          0.18744383396896197,
+          0.19772370381005674,
+          0.19402819093631385,
+          0.18469076068973503,
+          0.18654757658544535,
+          0.1816072501184736,
+          0.18609410799528486,
+          0.18582704139504969,
+          0.201063599548373,
+          0.18898411633608242,
+          0.19406728800722897,
+          0.1850666445822794,
+          0.18337273012854444,
+          0.18630608479906574,
+          0.19347923556122873,
+          0.193001677133606,
+          0.17841927884178624,
+          0.1921085892149839
+        ],
+        "random10": [
+          0.19319092950493377,
+          0.19981754552596062,
+          0.19707750883620262,
+          0.1834919912112608,
+          0.1778081860504085,
+          0.1938863594450135,
+          0.19090350384813515,
+          0.20023328927479003,
+          0.20628790264551863,
+          0.18412435533800894,
+          0.20319969531432486,
+          0.20555900126264506,
+          0.20299039004660188,
+          0.20209894576403775,
+          0.1979309753278572,
+          0.21268549344746138,
+          0.20258188367520663,
+          0.1850837304334579,
+          0.2010688455011202,
+          0.19178594175129732
+        ],
+        "hubs5": [
+          0.16597666815635206,
+          0.17208730287311336,
+          0.1706205694775174,
+          0.17028943166456,
+          0.16923211454056686,
+          0.1651940022644103,
+          0.17078723824017567,
+          0.16524986593056346,
+          0.16256035308826647,
+          0.16792892144227456,
+          0.1824376568966582,
+          0.17024836849968214,
+          0.17572239994560834,
+          0.16481989819901732,
+          0.16474617455063673,
+          0.16894803080372142,
+          0.1729751601244882,
+          0.1747417626943228,
+          0.16147378826679198,
+          0.16750316398108783
+        ]
+      },
+      "fit_sha256": "464c2a11b2a3f90053ab0c2e8307c80e735e05d14a35bac993350340546c1e76",
+      "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+      "settings": {
+        "N": 200,
+        "R": 20,
+        "T": 600,
+        "last_rounds": 120,
+        "q": 0.5,
+        "reversion": 0.1,
+        "seed": 53
+      },
+      "hubs2_advantage_pp": [
+        0.8172820137867239,
+        0.3043958184418478,
+        1.3301682091316
+      ]
+    },
+    {
+      "reference": 0.1,
+      "cases": {
+        "none": [
+          0.2156630588107414,
+          0.21013259814217328,
+          0.22127875277265016,
+          0.22641355928203621,
+          0.21974428762260217,
+          0.21989520577438637,
+          0.2168416060009881,
+          0.208413306800528,
+          0.2207354805553686,
+          0.21742187983477917,
+          0.22320629969063047,
+          0.22426343584508687,
+          0.22440652199088004,
+          0.22048838673567578,
+          0.22617675462765668,
+          0.22264103039561073,
+          0.21926127764382772,
+          0.22008995400130077,
+          0.21395306334584405,
+          0.21500511440676434
+        ],
+        "hubs2": [
+          0.1896273085328276,
+          0.192908473471964,
+          0.19267510616583086,
+          0.20197361957406074,
+          0.19999662023962014,
+          0.19168517441412739,
+          0.19187481637009446,
+          0.18956023942851485,
+          0.19200448024860392,
+          0.19158390277601517,
+          0.20517947692741817,
+          0.19518713459004822,
+          0.19911963458329013,
+          0.1913805897318051,
+          0.1902066794672188,
+          0.19158173773707107,
+          0.19810665312712625,
+          0.19740908677864175,
+          0.18649092075281737,
+          0.19770267749964443
+        ],
+        "random10": [
+          0.19861264134598455,
+          0.2043985638232249,
+          0.20107233015115353,
+          0.18998318099634642,
+          0.18591003648736895,
+          0.1991668934819227,
+          0.19569477352350564,
+          0.20231910329047578,
+          0.207845541263816,
+          0.19157038884831215,
+          0.20593458523869992,
+          0.2073612214409885,
+          0.20539762972308095,
+          0.20497530854664417,
+          0.2010317040021954,
+          0.21325781768375296,
+          0.20607642391630807,
+          0.19126180005828675,
+          0.2040736873345124,
+          0.19724052150527963
+        ],
+        "hubs5": [
+          0.17700007980322452,
+          0.1818421346567739,
+          0.18034479999669792,
+          0.17963440236759262,
+          0.17964599305883064,
+          0.17640081880679118,
+          0.18015552304392954,
+          0.175771256130564,
+          0.17304993822519435,
+          0.17742420643476178,
+          0.1899412691142928,
+          0.17982827606918614,
+          0.18414472259563058,
+          0.17504130679447033,
+          0.1752283025408682,
+          0.17813958805509653,
+          0.1814678497787846,
+          0.183011611506849,
+          0.17332075457995877,
+          0.17786747645171805
+        ]
+      },
+      "fit_sha256": "93d2aa5197bf38da66c8921e888e7ea16173fc8658021df8f82a0c67de00f7e8",
+      "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+      "settings": {
+        "N": 200,
+        "R": 20,
+        "T": 600,
+        "last_rounds": 120,
+        "q": 0.5,
+        "reversion": 0.1,
+        "seed": 53
+      },
+      "hubs2_advantage_pp": [
+        0.6346491012255947,
+        0.22315634116919866,
+        1.0461418612819908
+      ]
+    }
+  ],
+  "settings": {
+    "references": [
+      0.025,
+      0.05,
+      0.1
+    ],
+    "network": {
+      "N": 200,
+      "R": 20,
+      "T": 600,
+      "last_rounds": 120,
+      "q": 0.5,
+      "reversion": 0.1,
+      "seed": 53
+    },
+    "estimator": "conditional_population_moments_v1",
+    "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91"
+  }
+}
