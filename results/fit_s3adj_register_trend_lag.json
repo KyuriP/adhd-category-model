@@ -1,94 +1,223 @@
 {
- "study": "3adj",
- "variant": "register_trend",
- "use_lag": true,
- "loss": 27.781228742200582,
- "params": {
-  "mu_b": -0.6004485544182789,
-  "s_b": 0.7581566980666887,
-  "eta": 0.5536505905579503,
-  "sig_p": 1.0947432440708649,
-  "v": 0.5046835607468498,
-  "sig_r": 0.41277299729226624,
-  "c_s": -0.2682351099353951,
-  "b_lay": 1.453062269827936,
-  "trend": -0.04940705699560882
- },
- "pred": {
-  "V_mean": [
-   0.27665,
-   0.35695,
-   0.3733,
-   0.40175,
-   0.4204,
-   0.45045,
-   0.47475
-  ],
-  "V_lag1": 0.006770425285912604,
-  "S_mean": [
-   0.1282,
-   0.15215,
-   0.1609,
-   0.16735,
-   0.17225,
-   0.18445,
-   0.18455
-  ],
-  "S_lag1": -0.0012099839171465603,
-  "P_mean": [
-   -1.68945558330156,
-   -1.4821674557462914,
-   -1.4102266584967582,
-   -1.3660334239135883,
-   -1.3162848889809355,
-   -1.2518969822366774,
-   -1.192886351222994
-  ],
-  "P_lag1": -0.001289767734715652,
-  "P_sd": [
-   1.2293413413569585,
-   1.2045496091902663,
-   1.1978462072812437,
-   1.1937113222140225,
-   1.192877018421883,
-   1.1843244544561242,
-   1.1631294078206473
-  ],
-  "b_lag1": 0.0017667853543327286,
-  "b_mean": [
-   0.9983562275353617,
-   0.8812783465552291,
-   0.8526463891695037,
-   0.8211165256392303,
-   0.7921425201742499,
-   0.7582796473660636,
-   0.7241404119554783
-  ]
- },
- "secs": 111.27380776405334,
- "optimizer": {
-  "seed": 3,
-  "maxiter": 60,
-  "popsize": 12,
-  "nit": 60,
-  "nfev": 6588,
-  "converged": false,
-  "message": "Maximum number of iterations has been exceeded."
- },
- "validation_loss_20000": 30.259731902818487,
- "target_version": "2026-11-18-chain-bootstrap-2000",
- "simulation_check": {
-  "chains": 20000,
-  "seeds": [
-   17,
-   19,
-   23
-  ],
-  "losses": [
-   30.259731902818487,
-   28.02266402083586,
-   29.82380931257679
-  ],
-  "mean_loss": 29.36873507874371
- }
+  "study": "3adj",
+  "variant": "register_trend",
+  "use_lag": true,
+  "generations": 7,
+  "diagnostic_prev": 0.05,
+  "loss": 25.49419315435907,
+  "params": {
+    "mu_b": 0.7109536122948719,
+    "s_b": 0.4589875919750599,
+    "eta": 0.26867558781406503,
+    "sig_p": 1.0754163925116225,
+    "v": 0.5257385082057806,
+    "sig_r": 0.26497640290366153,
+    "c_s": -0.2268014462841198,
+    "b_lay": 1.311887346898033,
+    "trend": -0.08158676658794534
+  },
+  "pred": {
+    "P_mean": [
+      -1.6338187534296476,
+      -1.4660663932492197,
+      -1.4233395120211878,
+      -1.3793730576049628,
+      -1.3337791403493553,
+      -1.2875797944669995,
+      -1.23910882642965
+    ],
+    "P_sd": [
+      1.2122005077290516,
+      1.2037321464204862,
+      1.2013725508791446,
+      1.1978243669265023,
+      1.1942387307634048,
+      1.1903703583596792,
+      1.184604319327014
+    ],
+    "P_lag1": 0.0,
+    "b_mean": [
+      0.9700780599584234,
+      0.8771150203532915,
+      0.8531690725531714,
+      0.8285021456173387,
+      0.8027899638155572,
+      0.776619952750064,
+      0.7491404013183379
+    ],
+    "b_lag1": 0.0,
+    "V_mean": [
+      0.27358651387032845,
+      0.3608053854928973,
+      0.3838189409251113,
+      0.40662384767931153,
+      0.4298452365202242,
+      0.4529083954598803,
+      0.47696275203252947
+    ],
+    "V_lag1": 0.0,
+    "S_mean": [
+      0.13358980261232875,
+      0.15288516461313117,
+      0.15814525543332045,
+      0.16359882158004746,
+      0.1694097448051919,
+      0.1754394537837018,
+      0.18175313426154643
+    ],
+    "S_lag1": 0.0
+  },
+  "optimizer": {
+    "nit": 358,
+    "nfev": 38772,
+    "converged": true,
+    "message": "Optimization terminated successfully.",
+    "optimizer_seed": 29,
+    "maxiter": 500,
+    "popsize": 12,
+    "tol": 1e-06
+  },
+  "objective": {
+    "estimator": "conditional_population_moments_v1",
+    "chains": 3000,
+    "seed": 7,
+    "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+    "bounds": [
+      [
+        -1,
+        3
+      ],
+      [
+        0.01,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0.01,
+        3
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        0.05,
+        3
+      ],
+      [
+        -3,
+        3
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        -0.5,
+        0.5
+      ]
+    ]
+  },
+  "target_sha256": "7f5dbeea87136ab3c3376392d5f9a508d46b7e32e8c1ccef238c2075e1e75a91",
+  "simulation_check": {
+    "estimator": "conditional_population_moments_v1",
+    "chains_per_seed": 25000,
+    "seeds": [
+      1009,
+      2003,
+      3001,
+      4001,
+      5003,
+      6007,
+      7001,
+      8009
+    ],
+    "losses": [
+      25.490018627551862,
+      25.93266300474557,
+      25.60489943196268,
+      25.290307272795584,
+      25.15755371975245,
+      25.7356036903638,
+      25.836219606311747,
+      25.364637368750085
+    ],
+    "mean_loss": 25.509356239063557,
+    "pooled_loss": 25.509356239063557,
+    "software": {
+      "numpy": "2.3.5",
+      "scipy": "1.17.0"
+    },
+    "pooling": "Moments computed after pooling all latent chains; loss calculated once"
+  },
+  "numerical_checks": {
+    "assessment": "results/fitting_stability/3adj/register_trend/assessment.json",
+    "assessment_sha256": "50e225b5be747b1bdb75d6be9f1c2cc4f00e77e4170b52aa26763d3a4039e679",
+    "assessment_script_sha256": "40623023dd28c67fc485c1e46fb09e5bf37820e9f67ef07b6ce3e82dc219b7e6",
+    "selected_search_sha256": "b749692f6591ca4eaa5eb82d6722020ec674a2696ebfdb6810ddada1e2aa776f",
+    "agreeing_independent_searches": 2,
+    "max_mcse_observed_se": 0.027330818224910732,
+    "near_bound_parameters": [],
+    "criteria": {
+      "loss_units": 1.0,
+      "rms_prediction_observed_se": 0.1,
+      "max_prediction_observed_se": 0.25,
+      "max_mcse_observed_se": 0.05,
+      "required_independent_searches": 2
+    },
+    "comparison": {
+      "estimator": "conditional_population_moments_v1",
+      "chains_per_seed": 40000,
+      "seeds": [
+        101
+      ],
+      "purpose": "Candidate comparison against the same observed targets"
+    },
+    "fine_simulation_check": {
+      "present": true,
+      "required_for_case": true,
+      "criteria": {
+        "minimum_chains": 12000,
+        "simulation_seed": 17,
+        "loss_units": 1.0,
+        "rms_prediction_observed_se": 0.1,
+        "max_prediction_observed_se": 0.25
+      },
+      "adequate_agreement": true,
+      "candidates": [
+        {
+          "path": "results/fitting_stability/3adj/register_trend/search_3_chains12000_sim17.json",
+          "record_sha256": "c889f731c5a4c0e9230fc8e2cba9c297535459db8ff8f34998b3f9d08f2839ea",
+          "optimizer_seed": 3,
+          "simulation_seed": 17,
+          "chains": 12000,
+          "continuation": 0,
+          "active": true,
+          "superseded_by": null,
+          "optimizer": {
+            "method": "Nelder-Mead",
+            "nit": 207,
+            "nfev": 572,
+            "converged": true,
+            "message": "Optimization terminated successfully."
+          },
+          "difference_from_best": {
+            "loss": 0.03125826543696064,
+            "rms_observed_se": 0.043334258234095514,
+            "max_observed_se": 0.15478944472857417
+          },
+          "adequate_agreement": true
+        }
+      ]
+    },
+    "require_fine": true
+  },
+  "source_sha256": "d95d4c357cbe59e71ccc6eaeb654ce5ab0add3b99716d6ea00bc0b9b8bd4570a",
+  "software": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  }
 }
