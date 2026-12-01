@@ -2,10 +2,3 @@
 __pycache__/
 data/
 results/fitting_stability/
-*.aux
-*.log
-*.blg
-*.bbl
-*.out
-*.fls
-*.fdb_latexmk
