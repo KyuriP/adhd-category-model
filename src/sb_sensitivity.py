@@ -1,8 +1,8 @@
-"""Refresh the spread-of-starting-views scenario using checked local uncertainty.
+"""Vary the spread of initial cutoffs using the fitted local uncertainty.
 
 The fit and uncertainty must refer to the same selected estimates and observed
-targets. Invalid or rank-deficient standard errors are rejected. Derivative-step
-sensitivity is carried into the output for review, without an invented cutoff.
+targets. Invalid or rank-deficient standard errors are rejected. The output
+records how the standard errors change with the derivative step size.
 """
 
 import argparse

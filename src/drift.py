@@ -1,12 +1,12 @@
-"""Compare simulated drift with the small-gap prediction (Fig 2).
+"""Compare simulated drift with the prediction for nearby category boundaries.
 
-Let q be the share of positive examples and pi the category's implied
-prevalence. The small-gap approximation predicts broadening when q > pi and
-narrowing when q < pi.
+Let q be the share of cases labelled as included by the source, and pi the
+category's implied prevalence. For nearby boundaries, the approximation
+predicts broadening when q > pi and narrowing when q < pi.
 
-For aligned boundaries b1 < b2, the strict agent is corrected by a positive
-example with probability q*G/(1-Phi(b1)), and the broad agent by a negative
-example with probability (1-q)*G/Phi(b2), where G = Phi(b2)-Phi(b1).
+For aligned boundaries b1 < b2, the narrower agent changes after an included
+case with probability q*G/(1-Phi(b1)). The broader agent changes after an
+excluded case with probability (1-q)*G/Phi(b2), where G = Phi(b2)-Phi(b1).
 When b1 is close to b2, the net drift of b is proportional to
 (1-q)/(1-pi) - q/pi, which is zero at pi = q.
 """

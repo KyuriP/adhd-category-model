@@ -1,4 +1,4 @@
-"""Compare strict experts and broad sources on the prevalence scale.
+"""Compare narrow and broad fixed sources on the prevalence scale.
 
 Broad sources sit as far below the mean lay prior as the DSM boundary sits
 above it. Equal offset distances are unequal on the prevalence scale, so the
