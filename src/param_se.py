@@ -1,10 +1,10 @@
 """Check local parameter uncertainty at the selected conditional-moment fits.
 
-Central differences use one fixed simulation tape. Three step sizes show how
+Central differences use fixed random draws. Three step sizes show how
 much the local sandwich standard errors depend on the numerical derivative.
-The observed moments, their ordering, diagonal fit weights and joint bootstrap
-covariance are unchanged. These calculations do not establish identification or
-include simulation, optimisation or model-selection uncertainty.
+The calculations use the observed moment order, diagonal fit weights and joint
+bootstrap covariance. The intervals exclude simulation, optimisation and
+model-selection uncertainty and do not establish parameter identification.
 """
 
 import argparse

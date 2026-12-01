@@ -1,7 +1,7 @@
-"""Run repeated-learning comparisons for Fig 3 and Tables S10-S12.
+"""Compare learning rules over repeated exchanges.
 
 Simulate 20 populations of 200 people for 600 rounds and average over the last
-120 rounds. Broad and strict sources are equally far from the mean prior on
+120 rounds. Broad and narrow sources are equally far from the mean prior on
 the offset scale. Compare each source condition with a no-source run on the
 same lay agents. Save completed cases so interrupted runs can resume.
 """

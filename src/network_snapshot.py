@@ -1,4 +1,4 @@
-"""Generate one illustrative network for Fig 4a,b.
+"""Draw one network with fixed sources placed at hubs or at random.
 
 Use the same scale-free graph of 150 agents with 5% experts placed either at
 hubs or at random. Writes ../results/net_snapshot.json.

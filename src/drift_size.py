@@ -1,4 +1,4 @@
-"""Compare two approximations to the size of one-round drift (Fig S1).
+"""Compare two approximations to the size of one-round drift.
 
 For small heterogeneity, the closed-form approximation is
 d b = n * eta * s^2 * phi(b) * (pi - q) / (pi * (1 - pi)).

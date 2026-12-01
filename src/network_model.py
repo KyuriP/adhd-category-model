@@ -12,9 +12,9 @@ These are scenario simulations. The chain data do not identify reversion
 share (pos_frac), since balanced and positive-only texts fitted equally well.
 Both are varied in the network experiments.
 
-The fixed settings are rounded from an earlier fit without lag moments:
+The fixed settings are rounded from an earlier fit without lag moments.
 mu_b = 0.85, s_b = 0.31, eta = 0.28 and n = 10. An offset of 0.85 corresponds
-to about 20% prevalence; it is not the population mean after learning.
+to about 20% prevalence. It is not the population mean after learning.
 """
 import numpy as np
 import networkx as nx
@@ -27,8 +27,9 @@ FIT = dict(mu_b=0.85, s_b=0.31, eta=0.28, n=10, s_phi=np.deg2rad(15))
 def examples(rng, phi_t, b_t, n, pos_frac):
     """Sample n examples per teacher.
 
-    pos_frac is the probability of a positive label. 'base' uses the teacher's
-    implied prevalence, so examples follow the population distribution.
+    pos_frac is the probability of sampling a case the teacher includes.
+    'base' uses the teacher's implied prevalence, so examples follow the
+    population distribution.
     """
     C = phi_t.shape[0]
     u = np.stack([np.cos(phi_t), np.sin(phi_t)], -1)

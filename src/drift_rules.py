@@ -1,8 +1,9 @@
 """Compare the direction of drift under three learning rules.
 
 Simulate one round of random pairwise exchange across the 8 by 8 grid of
-prevalence pi and positive-example share q used in Fig 2b. Each pair exchanges
-10 labelled examples. On disagreement, the rules update the offset as follows:
+prevalence pi and positive-example share q. Each pair exchanges 10 labelled
+cases. A positive case is one that the source includes. On disagreement,
+the rules update the offset as follows.
 
   copy        Move a fraction eta of the way to the source's offset.
   perceptron  Move a fixed step d down after a missed positive, or up after a
@@ -10,7 +11,7 @@ prevalence pi and positive-example share q used in Fig 2b. Each pair exchanges
   margin      Move a fraction eta of the way to the example, using only its
               position and label.
 
-Only offsets change; prevalence depends on the offset alone.
+Only offsets change. Prevalence depends on the offset alone.
 Writes ../results/drift_rules.json.
 """
 import sys, json

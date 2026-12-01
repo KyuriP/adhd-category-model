@@ -1,4 +1,4 @@
-"""Compare strict experts and broad sources on the offset scale (Fig 5c).
+"""Compare narrow and broad fixed sources at equal distances on the offset scale.
 
 Both sources are equally far from the mean lay prior. Run 40 networks, using
 the same graphs and source positions for both source types so the differences
