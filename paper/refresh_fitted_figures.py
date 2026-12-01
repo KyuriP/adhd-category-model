@@ -1,13 +1,13 @@
-"""Refresh fitted numbers while retaining the authored TeX figures.
+"""Update fitted values in the existing TeX figures.
 
 Run without arguments to update figures.tex, or use --check to verify it
 without writing. Check mode exits with 0 for current figures, 1 when a refresh
 is needed and 2 for invalid or stale inputs. No simulations run here.
 
-Only coordinate payloads, the starting-view marker and response-axis limits
+Only plotted coordinates, the starting-view marker and response-axis limits
 in figmech, and the bar widths and percentages in figconcept, may change.
-All other bytes are retained. The source fits must have passed the published
-numerical checks, and figure_data must name the exact balanced fit file hash.
+All other bytes stay unchanged. The source fits must have passed the numerical
+checks, and figure_data must contain the matching balanced fit file hash.
 """
 
 import argparse
