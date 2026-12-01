@@ -1,9 +1,0 @@
-# Direct dependencies for the revised fitting and restricted refresh stages.
-# Python 3.12.14. Numerical run records also retain their runtime versions.
-numpy==2.3.5
-scipy==1.17.0
-networkx==3.4.2
-
-# Optional reconstruction of targets and observed analyses from participant CSVs.
-pandas==2.2.3
-statsmodels==0.15.0
