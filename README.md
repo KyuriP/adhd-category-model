@@ -1,34 +1,28 @@
-# How social learning changes categories
+# adhd-category-model
 
-Research code by Kyuri Park and Tanay Katiyar for *When do categories creep? An agent-based model of social learning, applied to ADHD*.
+Code for *When do categories creep? An agent-based model of social learning, applied to ADHD* by Kyuri Park and Tanay Katiyar.
 
-Imagine two people deciding which boxes count as large. One reserves the word for the largest boxes, while the other includes a wider range. If they learn from each other, do they end up calling more boxes large, or fewer? We study how the cases they discuss affect that change.
+The model looks at how a category changes when people learn it from each other. Each person has their own rule for which cases belong to the category. When two people disagree about a case, the learner moves their rule partway towards the other person's rule. We ask whether the category then becomes broader or narrower, and how this depends on which cases people talk about.
 
-## What the model does
+## Model
 
-Each person has a rule for judging cases. For the box example, the rule gives weights to height and width, adds the weighted values and compares the total with a cutoff. Different weights or cutoffs can give different judgements of the same box.
+A person's rule gives weights to two features, adds them up and compares the total with a cutoff. In each interaction, one person (the source) picks a case they include or a case they exclude and says how they classify it. The learner classifies the same case with their own rule. If they agree, nothing happens. If they disagree, the learner moves their weights and cutoff a fraction of the way towards the source's.
 
-An interaction works as follows.
+This assumes the source also explains their reasoning, since a single labelled case does not show someone's whole rule. We also look at two learning rules that only use the case and its label.
 
-1. One person selects a case from the cases they include or the cases they exclude, and tells the other person their judgement.
-2. The learner judges the same case using their own rule.
-3. If they agree, nothing changes. If they disagree, the learner moves their rule partway towards the other person's rule.
+We call the share of all possible cases that a person includes their **category breadth**. People can come to agree more while their categories get broader or narrower, so we track breadth separately from agreement.
 
-This copying rule assumes the person also explains their criteria. A single box labelled “large” would not reveal their full rule. We also compare two alternatives that learn from the case and its label alone.
+We simulate two settings. In repeated discussion, the same people keep learning from each other. In a transmission chain, each person starts from their own view, learns once and passes their updated rule on to the next person.
 
-We measure **category breadth** as the share of the same population of possible cases that a person includes. This lets us distinguish agreement from broadening. People can become more similar while coming to include more cases or fewer.
+## Quick example
 
-The simulations follow two situations. In repeated discussion, the same people keep learning from one another. In a transmission chain, each new person starts with their own understanding, learns once and passes their revised understanding to the next person.
-
-## Try a small simulation
-
-Use Python 3.12 and run these commands from the repository root.
+The code uses Python 3.12. From the repository root, install the requirements with
 
 ```sh
 python3 -m pip install -r requirements.txt
 ```
 
-This example follows five populations of 50 people for 100 rounds. It compares three chances of selecting a case that the person presenting it includes.
+The example below runs five populations of 50 people for 100 rounds, for three values of how often the source shows a case they include.
 
 ```sh
 PYTHONPATH=src python3 - <<'PYTHON'
@@ -49,7 +43,7 @@ for included_share in (0.05, 0.5, 0.9):
 PYTHON
 ```
 
-With these settings, the output is
+It prints
 
 ```text
 5% included examples   21.5% -> 18.6% category breadth
@@ -57,53 +51,47 @@ With these settings, the output is
 90% included examples   21.5% -> 26.8% category breadth
 ```
 
-The first percentage describes how cases are chosen for discussion. The next two show mean category breadth before and after learning. When included cases are selected only 5% of the time, the category narrows. Selecting them 50% or 90% of the time leads to broadening. The example uses generated cases and writes no files.
+The first number is how often included cases are shown. The other two are the mean category breadth before and after learning. When included cases are shown only 5% of the time the category gets narrower, and when they are shown 50% or 90% of the time it gets broader.
 
-Three settings control this process.
+The main settings are
 
 | Argument | Meaning |
 | --- | --- |
-| `pos_frac` | The chance of choosing a case the source includes. It is separate from the share of all cases that belong to their category. |
-| `eta` | The fraction of the difference between two rules that the learner closes after a disagreement. |
-| `lam` | The fraction of the distance a person moves back towards their own starting rule after a round. Set it to zero to remove this return. |
+| `pos_frac` | How often the source picks a case they include. This is not the same as the share of all cases in their category. |
+| `eta` | How much of the difference between the two rules the learner closes after a disagreement. |
+| `lam` | How far each person moves back towards their own starting rule after a round. Zero turns this off. |
 
-## The ADHD application
+## ADHD application
 
-We fit the chain model to an experiment in which participants passed written explanations of ADHD from one reader to the next. The observations are their judgements about a fictional person called Vincent, whether they think they themselves have ADHD, and their estimates of ADHD prevalence.
+We fit the chain model to an experiment in which participants passed written explanations of ADHD along chains of readers. We use their judgements about a fictional person called Vincent, whether they think they have ADHD themselves, and their estimates of ADHD prevalence. The question is whether readers' own starting views could explain why these judgements broaden along the chains. The fit is exploratory. Other accounts can produce the same trend, so a good fit does not show how participants actually learned.
 
-The application asks whether readers' starting views could explain the broadening observed along the chains. The fit is exploratory. Other explanations can reproduce the response trend, so matching it does not establish how participants learned.
+## Files
 
-## Where to look
-
-| File or folder | What it contains |
+| File or folder | Contents |
 | --- | --- |
-| [src/network_model.py](src/network_model.py) | The repeated-discussion model used in the example above. |
-| [src/repeated_learning.py](src/repeated_learning.py) | The comparison with learning from cases and labels alone. |
-| [src/chain_model.py](src/chain_model.py) | The transmission-chain model. |
-| [src/fitting_stability.py](src/fitting_stability.py) | Parameter fitting and checks that separate searches give consistent results. |
-| [results/](results/) | Saved observations, fitted parameters and simulation outputs. The [results guide](results/README.md) explains the files. |
-| [tests/](tests/) | Checks of the learning rules, calculations and fitting procedure. |
+| [src/network_model.py](src/network_model.py) | Repeated discussion, used in the example above. |
+| [src/repeated_learning.py](src/repeated_learning.py) | The two learning rules that use only the case and its label. |
+| [src/chain_model.py](src/chain_model.py) | Transmission chains. |
+| [src/fitting_stability.py](src/fitting_stability.py) | Fitting and checks that separate searches agree. |
+| [results/](results/) | Saved observations, fitted parameters and simulation outputs, described in the [results guide](results/README.md). |
+| [tests/](tests/) | Tests of the learning rules, calculations and fitting. |
 
-The manuscript is maintained separately.
+The manuscript is not part of this repository.
 
-## Reproduce the analyses
+## Reproducing the analyses
 
-`reproduce.sh` collects the analysis commands. Running it without an argument lists the available stages.
+`reproduce.sh` runs the analyses in stages. Running it without an argument lists them.
 
 ```sh
 bash reproduce.sh
 bash reproduce.sh check
 ```
 
-The `check` stage runs numerical tests using the saved observations. To rerun the full general-model simulations, use `bash reproduce.sh scenarios`. This runs the larger comparisons, rather than the small example above.
-
-For the ADHD fits, follow [the fitting guide](docs/fitting.md). It explains the model variants, commands and checks in the order they are needed. Fitting is much slower than the example above.
+The `check` stage runs the tests on the saved observations. `bash reproduce.sh scenarios` reruns the larger simulations. For the ADHD fits, see [the fitting guide](docs/fitting.md), which goes through the model variants, commands and checks in order. The fits take much longer than the example.
 
 ## Data
 
-The participant data are available from the original study's [Zenodo record](https://doi.org/10.5281/zenodo.23073308). To rebuild the observed summaries, put `Study2_Data.csv`, `Study3_Data.csv` and `Study4_Data.csv` in a `data/` folder at the repository root.
-
-The saved summaries in `results/targets.json` are sufficient to refit the models. The raw CSVs are needed only to repeat the participant-data analyses. The fitting guide explains those steps.
+The participant data are in the original study's [Zenodo record](https://doi.org/10.5281/zenodo.23073308). To rebuild the observed summaries, put `Study2_Data.csv`, `Study3_Data.csv` and `Study4_Data.csv` in a `data/` folder in the repository root. The saved summaries in `results/targets.json` are enough to refit the models, so the raw files are only needed to redo the participant-data analyses.
 
 ## License
 
