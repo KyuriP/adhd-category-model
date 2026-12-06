@@ -14,7 +14,7 @@ standard deviations or Pearson correlations.
 import numpy as np
 from scipy.special import ndtr, ndtri
 
-from chain_model import N_GEN, PHI_DSM, lag1
+from chain_model import N_GEN, PHI_DSM, lag1, prior_angle
 
 
 VARIANTS = frozenset(("balanced", "positive", "base", "register", "register_trend"))
@@ -165,7 +165,7 @@ class MomentSimulator:
         all_phi = np.empty_like(all_b)
         for generation, tape in enumerate(self._tape):
             prior_phi, prior_b, label_uniforms, case_uniforms, perpendicular = tape
-            phi = PHI_DSM + np.deg2rad(15) * prior_phi
+            phi = prior_angle(prior_phi)
             b = mu_b + s_b * prior_b
             if shared and generation > 0:
                 source_phi = np.full(self.chains, PHI_DSM)

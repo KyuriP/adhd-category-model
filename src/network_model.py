@@ -19,9 +19,9 @@ to about 20% prevalence. It is not the population mean after learning.
 import numpy as np
 import networkx as nx
 from scipy.stats import norm
-from chain_model import B_DSM, PHI_DSM
+from chain_model import B_DSM, PHI_DSM, S_PHI, prior_angle
 
-FIT = dict(mu_b=0.85, s_b=0.31, eta=0.28, n=10, s_phi=np.deg2rad(15))
+FIT = dict(mu_b=0.85, s_b=0.31, eta=0.28, n=10, s_phi=S_PHI)
 
 
 def examples(rng, phi_t, b_t, n, pos_frac):
@@ -101,7 +101,7 @@ def run(kind="complete", N=200, R=20, T=200, f=0.0, placement="random", lam=0.1,
     ex = place_experts(graphs, deg, f, placement, rng).ravel()
     M = R * N
     prior_b = p["mu_b"] + p["s_b"] * rng.standard_normal(M)
-    prior_phi = PHI_DSM + p["s_phi"] * rng.standard_normal(M)
+    prior_phi = prior_angle(rng.standard_normal(M), p["s_phi"])
     b, phi = prior_b.copy(), prior_phi.copy()
     b[ex], phi[ex] = (B_DSM if src_b is None else src_b), PHI_DSM
     degf = deg.ravel()

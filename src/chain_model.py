@@ -22,11 +22,30 @@ with Gaussian decision noise of SD sig_r. Vincent is at (v, v); self traits
 are drawn from N(0, I), with c_s added to the self-diagnosis score.
 """
 import numpy as np
-from scipy.stats import norm, truncnorm
+from scipy.special import ndtr, ndtri
+from scipy.stats import norm
 
 B_DSM = norm.ppf(0.95)          # Model reference: 5% of the trait population
 PHI_DSM = np.pi / 4
+S_PHI = np.deg2rad(15)
 N_GEN = 7
+
+
+def prior_angle(z, spread=S_PHI):
+    """Map standard normal draws z to angles from a normal around PHI_DSM
+    with SD spread, truncated to [0, pi/2].
+
+    The map is the truncated normal quantile of Phi(z), so each z gives one
+    angle and the random number streams stay the same as with an untruncated
+    prior. Both feature weights, cos(phi) and sin(phi), are then nonnegative.
+    """
+    z = np.asarray(z, dtype=float)
+    if spread <= 0:
+        return np.full(z.shape, PHI_DSM)
+    lo = ndtr((0.0 - PHI_DSM) / spread)
+    hi = ndtr((np.pi / 2 - PHI_DSM) / spread)
+    u = lo + ndtr(z) * (hi - lo)
+    return np.clip(PHI_DSM + spread * ndtri(u), 0.0, np.pi / 2)
 
 
 def _examples(rng, phi_t, b_t, n, positive_only):
@@ -61,7 +80,6 @@ def simulate(p, variant="balanced", n=10, chains=4000, seed=1, generations=N_GEN
     mu_b, s_b, eta, sig_p, v, sig_r, c_s = p[:7]
     b_lay = p[7] if len(p) > 7 else 0.0
     trend = p[8] if variant == 'register_trend' else 0.0
-    s_phi = np.deg2rad(15)
     rng = np.random.default_rng(seed)
     C = chains
     out = {k: np.zeros((C, generations)) for k in ("b", "V", "S", "P")}
@@ -69,7 +87,7 @@ def simulate(p, variant="balanced", n=10, chains=4000, seed=1, generations=N_GEN
     b_t = np.full(C, norm.ppf(1 - diagnostic_prev))
     xV = np.array([v, v])
     for g in range(generations):
-        phi = PHI_DSM + s_phi * rng.standard_normal(C)
+        phi = prior_angle(rng.standard_normal(C))
         b = mu_b + s_b * rng.standard_normal(C)
         if variant in ("register", "register_trend") and g > 0:
             phi_t = np.full(C, PHI_DSM)

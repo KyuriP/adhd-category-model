@@ -12,6 +12,7 @@ from scipy.special import ndtr, ndtri
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from network_model import build, place_experts
+from chain_model import prior_angle
 
 
 def learn(b, phi, x, labels, rule, eta=.28, step=.05, aligned=False, bt=None, pt=None):
@@ -57,7 +58,7 @@ def run(rule='copy', aligned=False, kind='complete', N=200, R=20, T=600,
     rng=np.random.default_rng(seed)
     M=N*R
     prior_b=mu+spread*rng.standard_normal(M)
-    prior_phi=np.pi/4+np.deg2rad(15)*rng.standard_normal(M)
+    prior_phi=prior_angle(rng.standard_normal(M))
     if aligned:prior_phi[:]=np.pi/4
     b=prior_b.copy();phi=prior_phi.copy()
     if np.any(ex):

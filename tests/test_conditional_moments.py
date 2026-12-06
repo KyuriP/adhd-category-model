@@ -9,7 +9,7 @@ from scipy.special import ndtr
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from chain_model import PHI_DSM, simulate, summarise
+from chain_model import PHI_DSM, prior_angle, simulate, summarise
 from conditional_moments import MomentSimulator, population_moments, response_moments
 
 
@@ -27,6 +27,16 @@ def vector(summary):
 
 
 class ConditionalMomentChecks(unittest.TestCase):
+    def test_prior_angles_keep_both_weights_nonnegative(self):
+        z = np.random.default_rng(3).standard_normal(200000)
+        z[:4] = [-40.0, -6.0, 6.0, 40.0]
+        phi = prior_angle(z)
+        self.assertTrue(np.all((phi >= 0) & (phi <= np.pi / 2)))
+        self.assertTrue(np.all(np.diff(phi[np.argsort(z)]) >= 0))
+        self.assertAlmostEqual(float(prior_angle(0.0)), PHI_DSM)
+        self.assertAlmostEqual(float(np.median(phi)), PHI_DSM, places=2)
+        np.testing.assert_array_equal(prior_angle(z, 0.0), np.full(z.shape, PHI_DSM))
+
     def test_exact_latent_cutoffs_across_variants_and_references(self):
         for variant in ("balanced", "positive", "base", "register", "register_trend"):
             for reference in (0.025, 0.05, 0.1):

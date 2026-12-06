@@ -52,7 +52,7 @@ PYTHON
 With these settings, the output is
 
 ```text
-5% included examples   21.5% -> 18.5% category breadth
+5% included examples   21.5% -> 18.6% category breadth
 50% included examples   21.5% -> 23.1% category breadth
 90% included examples   21.5% -> 26.8% category breadth
 ```
