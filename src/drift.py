@@ -14,14 +14,14 @@ import json, sys, numpy as np, networkx as nx
 sys.path.insert(0, ".")
 from scipy.stats import norm
 from network_model import run, examples, FIT
-from chain_model import PHI_DSM
+from chain_model import PHI_DSM, prior_angle
 
 out = {}
 # Measure one-round drift across initial prevalence and positive-example share.
 def one_round(pi0, q, M=40000, seed=0):
     rng = np.random.default_rng(seed)
     b = norm.ppf(1 - pi0) + FIT["s_b"] * rng.standard_normal(M)
-    phi = PHI_DSM + FIT["s_phi"] * rng.standard_normal(M)
+    phi = prior_angle(rng.standard_normal(M), FIT["s_phi"])
     t = rng.permutation(M); bt, pt = b[t], phi[t]
     x, lab = examples(rng, pt, bt, FIT["n"], q)
     b2, phi2 = b.copy(), phi.copy()
