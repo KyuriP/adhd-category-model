@@ -91,14 +91,20 @@ def place_experts(graphs, deg, f, placement, rng):
 
 
 def run(kind="complete", N=200, R=20, T=200, f=0.0, placement="random", lam=0.1,
-        eta=None, pos_frac=0.5, campaign=False, seed=0, record_every=1, return_state=False, src_b=None):
-    """Run R network replicates; experts stay fixed while lay agents update."""
+        eta=None, pos_frac=0.5, campaign=False, seed=0, record_every=1, return_state=False, src_b=None,
+        place_seed=None):
+    """Run R network replicates; experts stay fixed while lay agents update.
+
+    With place_seed set, experts are placed with their own random stream, so the
+    lay agents' starting views are the same in every placement condition.
+    """
     p = dict(FIT)
     if eta is not None:
         p["eta"] = eta
     rng = np.random.default_rng(seed)
     graphs, deg, nb = build(kind, N, R, seed)
-    ex = place_experts(graphs, deg, f, placement, rng).ravel()
+    place_rng = rng if place_seed is None else np.random.default_rng(place_seed)
+    ex = place_experts(graphs, deg, f, placement, place_rng).ravel()
     M = R * N
     prior_b = p["mu_b"] + p["s_b"] * rng.standard_normal(M)
     prior_phi = prior_angle(rng.standard_normal(M), p["s_phi"])
