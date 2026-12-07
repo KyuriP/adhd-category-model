@@ -93,9 +93,27 @@ def disagreement(b, phi, pairs, cases):
     return float((yes[pairs[:, 0]] != yes[pairs[:, 1]]).mean())
 
 
+def selection_weights(source_cutoff, q, awareness, rate_only=False):
+    """Multipliers on copying for included and excluded cases.
+
+    Interpolate between unit weights and population/sampling probabilities.
+    A common factor bounds the step by the original copying rate. The
+    rate-only control uses the same mean multiplier for both labels.
+    """
+    if not 0 < q < 1 or not 0 <= awareness <= 1:
+        raise ValueError("Selection correction needs 0 < q < 1 and 0 <= awareness <= 1")
+    scale = 1 / (1 - awareness + awareness / min(q, 1 - q))
+    if rate_only:
+        return scale, scale
+    included = norm.sf(source_cutoff)
+    return (scale * (1 - awareness + awareness * included / q),
+            scale * (1 - awareness + awareness * (1 - included) / (1 - q)))
+
+
 def simulate(mode="peer", kind="complete", N=200, R=20, T=300, q=0.5, lam=0.02,
              seed=0, record_every=10, track_disagreement=False, select="random",
-             K=200, w_rf=0.5, **over):
+             K=200, w_rf=0.5, selection_awareness=0.0, rate_only=False,
+             population_details=False, **over):
     """Run R populations of N agents for T rounds.
 
     mode='peer'      each agent learns from a random neighbour,
@@ -103,6 +121,8 @@ def simulate(mode="peer", kind="complete", N=200, R=20, T=300, q=0.5, lam=0.02,
     mode='rangefreq' no source; each agent judges cases by Parducci's
                      range-frequency rule against its last K scores.
     """
+    if selection_awareness and (mode != "peer" or select != "random"):
+        raise ValueError("Selection weights assume peers sample randomly within each label")
     p = dict(BASE, **over)
     rng = np.random.default_rng(seed)
     M = R * N
@@ -131,6 +151,8 @@ def simulate(mode="peer", kind="complete", N=200, R=20, T=300, q=0.5, lam=0.02,
     start_rep = (1 - norm.cdf(b)).reshape(R, N).mean(1)
     start_cut = b.reshape(R, N).mean(1)
     tail, tail_cut = np.zeros(R), np.zeros(R)
+    if population_details:
+        breadth_at_mean_cutoff = np.zeros(R)
     rec = dict(t=[], breadth=[], dis_random=[], dis_local=[])
     for t in range(T + 1):
         if t % record_every == 0 or t == T:
@@ -142,7 +164,10 @@ def simulate(mode="peer", kind="complete", N=200, R=20, T=300, q=0.5, lam=0.02,
                     rec["dis_local"].append(disagreement(b, phi, edge_pairs, cases))
         if t > T - WINDOW:
             tail += (1 - norm.cdf(b)).reshape(R, N).mean(1)
-            tail_cut += b.reshape(R, N).mean(1)
+            mean_cutoff = b.reshape(R, N).mean(1)
+            tail_cut += mean_cutoff
+            if population_details:
+                breadth_at_mean_cutoff += norm.sf(mean_cutoff)
         if t == T:
             break
         if mode == "rangefreq":
@@ -159,11 +184,16 @@ def simulate(mode="peer", kind="complete", N=200, R=20, T=300, q=0.5, lam=0.02,
         else:
             bt, pt = ref_b, ref_phi
         x, lab = examples_sel(rng, pt, bt, p["n"], q, select)
+        if selection_awareness:
+            pos, neg = selection_weights(bt, q, selection_awareness, rate_only)
         for j in range(p["n"]):
             u = np.stack([np.cos(phi), np.sin(phi)], -1)
             dis = ((x[:, j] * u).sum(-1) > b) != lab[:, j]
-            phi = np.where(dis, phi + p["eta"] * (pt - phi), phi)
-            b = np.where(dis, b + p["eta"] * (bt - b), b)
+            step = p["eta"]
+            if selection_awareness:
+                step = step * np.where(lab[:, j], pos, neg)
+            phi = np.where(dis, phi + step * (pt - phi), phi)
+            b = np.where(dis, b + step * (bt - b), b)
         phi = phi + lam * (prior_phi - phi)
         b = b + lam * (prior_b - b)
     d = tail / min(WINDOW, T + 1) - start_rep
@@ -171,7 +201,12 @@ def simulate(mode="peer", kind="complete", N=200, R=20, T=300, q=0.5, lam=0.02,
     rec["change"] = float(d.mean())
     rec["ci"] = float(1.96 * d.std(ddof=1) / np.sqrt(R))
     rec["change_by_population"] = d.tolist()
-    rec["cutoff_change"] = float((tail_cut / min(WINDOW, T + 1) - start_cut).mean())
+    cutoff_change = tail_cut / min(WINDOW, T + 1) - start_cut
+    rec["cutoff_change"] = float(cutoff_change.mean())
+    if population_details:
+        at_mean_change = breadth_at_mean_cutoff / min(WINDOW, T + 1) - norm.sf(start_cut)
+        rec["cutoff_change_by_population"] = cutoff_change.tolist()
+        rec["breadth_at_mean_cutoff_change_by_population"] = at_mean_change.tolist()
     return rec
 
 

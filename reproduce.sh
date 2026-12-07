@@ -22,6 +22,8 @@ With no stage, this script prints help and runs no analyses.
   fitted-scenarios   Refresh reference, calibration and spread scenarios from checked fits
   scenarios          Run the separate fixed-setting general-model simulations
   theory             Run the theory-paper simulations and draw its five figures (Fig. 3c needs repeated_sensitivity.json)
+  selection-awareness  Run the sampling correction and Bayesian listener comparisons
+  agreement          Run peer exchange with learning after agreement
   raw-targets        Optional replacement of targets from Study 2 and Study 3 CSVs
   raw-observed       Optional observed analyses from Study 2, Study 3 and Study 4 CSVs
 
@@ -121,6 +123,14 @@ case "$stage" in
     run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" theory_sims.py --checks
     # Fig. 3c also reads results/repeated_sensitivity.json, written by the scenarios stage.
     run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" theory_figs.py
+    ;;
+  selection-awareness)
+    no_arguments "$@"
+    python_stage src/selection_awareness.py
+    ;;
+  agreement)
+    no_arguments "$@"
+    python_stage src/agreement_learning.py
     ;;
   raw-targets)
     no_arguments "$@"
