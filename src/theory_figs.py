@@ -1,7 +1,8 @@
 """Draw the four main figures of the theory paper from saved results.
 
 Reads results/drift.json, results/repeated_sensitivity.json,
-results/theory_sims.json and results/theory_snapshots.json.
+results/theory_sims.json, results/theory_snapshots.json and
+results/theory_checks.json.
 Writes figures/theory/fig1.pdf to fig4.pdf, with PNG copies.
 """
 import json
@@ -242,20 +243,21 @@ def fig2(drift, rep, th, snap):
 
 # Figure 3 ------------------------------------------------------------------
 
-def fig3(th):
+def fig3(th, chk):
     fig = plt.figure(figsize=(17.8 * CM, 6.4 * CM))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.45, 1], wspace=0.3)
 
     # (a) Prediction matrix.
     ax = fig.add_subplot(gs[0])
     bare(ax)
-    acc = th["accounts"]
+    acc = dict(th["accounts"])
+    acc["rangefreq"] = chk["rangefreq"]
     rows = [("peer", "Peer exchange", "people learn from each other"),
             ("teacher", "Common teacher", "everyone learns from one fixed rule"),
-            ("prevalence", "Prevalence tracking", "no teacher, cases only")]
+            ("rangefreq", "Range-frequency judgement", "cases judged against recent cases")]
     cols = [(0.05, "included\ncases rare", "q = 0.05"), (0.5, "balanced\n", "q = 0.5"),
             (0.9, "included\ncases common", "q = 0.9")]
-    vmax = max(abs(r["change"]) for m in acc for r in acc[m])
+    vmax = max(abs(r["change"]) for m, _, _ in rows for r in acc[m])
     for i, (mode, name, desc) in enumerate(rows):
         y = 2 - i
         ax.add_patch(Rectangle((-0.5, y - 0.48), 3.0, 0.96, color=PAPER if i % 2 == 0 else "white", lw=0))
@@ -380,8 +382,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     drift, rep = load("drift.json"), load("repeated_sensitivity.json")
     th, snap = load("theory_sims.json"), load("theory_snapshots.json")
+    chk = load("theory_checks.json")
     figs = (("fig1", fig1(drift)), ("fig2", fig2(drift, rep, th, snap)),
-            ("fig3", fig3(th)), ("fig4", fig4(drift, th, snap)))
+            ("fig3", fig3(th, chk)), ("fig4", fig4(drift, th, snap)))
     for name, fig in figs:
         fig.savefig(OUT / f"{name}.pdf", bbox_inches="tight", pad_inches=0.04)
         fig.savefig(OUT / f"{name}.png", dpi=220, bbox_inches="tight", pad_inches=0.04)

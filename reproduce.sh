@@ -118,6 +118,7 @@ case "$stage" in
     no_arguments "$@"
     run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" theory_sims.py
     run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" theory_sims.py --snapshots
+    run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" theory_sims.py --checks
     run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" theory_figs.py
     ;;
   raw-targets)
