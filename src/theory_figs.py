@@ -12,7 +12,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
-from matplotlib import font_manager
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.patches import FancyArrow, Polygon, Rectangle
 from scipy.stats import norm as N01
@@ -33,21 +32,16 @@ LIGHT = "#D9D4CA"
 QCOL = {0.05: TEAL, 0.5: OCHRE, 0.9: RUST}
 BREADTH = LinearSegmentedColormap.from_list("breadth", [TEAL, "#9DB7B5", "#EDE5D3", "#D9A27E", RUST])
 
-# Palatino-style type throughout, including symbols.
-for f in ("regular", "italic", "bold", "bolditalic"):
-    p = Path(f"/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyrepagella-{f}.otf")
-    if p.exists():
-        font_manager.fontManager.addfont(str(p))
 plt.rcParams.update({
-    "font.family": "TeX Gyre Pagella", "font.size": 8,
-    "mathtext.fontset": "custom", "mathtext.rm": "TeX Gyre Pagella",
-    "mathtext.it": "TeX Gyre Pagella:italic", "mathtext.bf": "TeX Gyre Pagella:bold",
+    "font.family": "Fira Sans", "font.size": 7.5,
+    "mathtext.fontset": "custom", "mathtext.rm": "Fira Sans",
+    "mathtext.it": "Fira Sans:italic", "mathtext.bf": "Fira Sans:bold",
     "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
-    "axes.edgecolor": GREY, "axes.linewidth": 0.6, "axes.labelsize": 8,
+    "axes.edgecolor": GREY, "axes.linewidth": 0.6, "axes.labelsize": 7.5,
     "axes.spines.top": False, "axes.spines.right": False,
-    "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
+    "xtick.labelsize": 7, "ytick.labelsize": 7,
     "xtick.major.size": 2.5, "ytick.major.size": 2.5, "xtick.major.width": 0.5, "ytick.major.width": 0.5,
-    "lines.solid_capstyle": "round", "pdf.fonttype": 3,
+    "lines.solid_capstyle": "round", "pdf.fonttype": 42,
 })
 
 
@@ -73,8 +67,8 @@ def place_heads(fig, pad=0.012):
     top = {row: max(bb.y1 for bb, rw in zip(boxes, rows) if rw == row) for row in set(rows)}
     for (ax, letter, title, dx), bb, row in zip(HEADS, boxes, rows):
         y = top[row] + pad
-        fig.text(bb.x0 + dx, y, letter, fontsize=11, fontweight="bold", va="bottom")
-        fig.text(bb.x0 + dx + 0.022, y, title, fontsize=9, va="bottom")
+        fig.text(bb.x0 + dx, y, letter, fontsize=9.5, fontweight="semibold", va="bottom")
+        fig.text(bb.x0 + dx + 0.42 / (fig.get_figwidth() * 2.54), y, title, fontsize=8, va="bottom")
     HEADS.clear()
 
 
@@ -142,20 +136,20 @@ def dots(ax, inc, ring=None):
 
 
 def fig1():
-    fig = plt.figure(figsize=(14.0 * CM, 14.6 * CM))
-    gs = fig.add_gridspec(2, 2, wspace=0.32, hspace=0.62)
+    fig = plt.figure(figsize=(12.4 * CM, 12.6 * CM))
+    gs = fig.add_gridspec(2, 2, wspace=0.18, hspace=0.32)
     phi0, b0 = np.pi / 4, 1.0
     base = judge(phi0, b0)
+
+    def breadth(ax, b):
+        ax.text(-2.25, -2.35, f"{100 * (1 - N01.cdf(b)):.0f}% of all cases", fontsize=7, color=RUST, va="bottom")
 
     ax = fig.add_subplot(gs[0, 0])
     shade(ax, phi0, b0, RUST, 0.08)
     boundary(ax, phi0, b0, color=INK, lw=1.2)
     dots(ax, base)
     space(ax, xlabel=False)
-    ax.text(2.25, 2.15, "called large", ha="right", fontsize=7.5, color=RUST)
-    ax.text(-2.25, -2.25, "not called large", ha="left", fontsize=7.5, color=GREY)
-    ax.text(0, -3.05, "Equal weights, cutoff 1.0. Breadth 16%.\nBox 1 is not called large, box 2 is.",
-            ha="center", va="top", fontsize=7.5, linespacing=1.3)
+    breadth(ax, b0)
     head(ax, "a", "A rule for large boxes")
 
     ax = fig.add_subplot(gs[0, 1])
@@ -166,8 +160,7 @@ def fig1():
     boundary(ax, phi0, b1, color=INK, lw=1.2)
     dots(ax, low, ring=low & ~base)
     space(ax, xlabel=False, ylabel=False)
-    ax.text(0, -3.05, "Same weights, cutoff 0.3. Breadth 38%.\nEvery box called large in a still is.",
-            ha="center", va="top", fontsize=7.5, linespacing=1.3)
+    breadth(ax, b1)
     head(ax, "b", "Lower the cutoff")
 
     ax = fig.add_subplot(gs[1, 0])
@@ -178,8 +171,7 @@ def fig1():
     boundary(ax, phi2, b0, color=INK, lw=1.2)
     dots(ax, tilt, ring=tilt != base)
     space(ax)
-    ax.text(0, -3.45, "Height counts more, cutoff 1.0. Breadth 16%.\nBox 1 is now called large, box 2 is not.",
-            ha="center", va="top", fontsize=7.5, linespacing=1.3)
+    breadth(ax, b0)
     head(ax, "c", "Change the weights")
 
     # (d) One update after a disagreement.
@@ -193,15 +185,10 @@ def fig1():
     boundary(ax, pL, bL, color=GREY, lw=0.9, ls=(0, (3, 2)))
     boundary(ax, pN, bN, color=RUST, lw=1.4)
     ax.scatter(*case, s=60, marker="*", color=OCHRE, edgecolors=INK, lw=0.4, zorder=5)
-    ax.annotate("disputed case", xy=case, xytext=(-2.2, -1.75), fontsize=7.5,
-                arrowprops=dict(arrowstyle="-", lw=0.5, color=INK, shrinkB=4))
-    ax.text(-2.25, 1.45, "source", fontsize=7.5, color=INK, va="top")
-    ax.text(0.28, 2.2, "learner before", fontsize=7.5, color=GREY, ha="left")
-    ax.text(-0.66, 2.2, "learner after", fontsize=7.5, color=RUST, ha="right")
+    ax.text(-2.25, 1.45, "source", fontsize=7, color=INK, va="top")
+    ax.text(0.28, 2.2, "before", fontsize=7, color=GREY, ha="left")
+    ax.text(-0.66, 2.2, "after", fontsize=7, color=RUST, ha="right")
     space(ax, ylabel=False)
-    ax.text(0, -3.45, "The source includes the case and the learner does not.\n"
-            "The learner moves its weights and cutoff 28% of the way.",
-            ha="center", va="top", fontsize=7.5, linespacing=1.3)
     head(ax, "d", "Learning after a disagreement")
     place_heads(fig)
     return fig
@@ -260,8 +247,8 @@ def fig2(th, chk):
         ax.text(x0 + 4.9, -0.8, note, ha="center", va="top", fontsize=9, fontweight="bold",
                 color=RUST if "broadens" in note else TEAL)
         ax.text(x0 + 4.9, -2.55, sub, ha="center", va="top", fontsize=7.5, color=GREY)
-    grid(0, set(range(0, 20)), "A shows one of the\n20 cases A includes", "B broadens", "1 in 2 is disputed")
-    grid(13, set(range(10, 100)), "B shows one of the\n90 cases B excludes", "A narrows", "1 in 9 is disputed")
+    grid(0, set(range(0, 20)), "A shows a case\nA includes", "B broadens", "1 in 2 disputed")
+    grid(13, set(range(10, 100)), "B shows a case\nB excludes", "A narrows", "1 in 9 disputed")
     ax.set(xlim=(-0.5, 23.5), ylim=(-4.0, 13.2), aspect="equal")
     head(ax, "b", "Which cases reveal disagreement")
 
@@ -308,11 +295,11 @@ def fig2(th, chk):
         ax.plot(sw, y, "o", ms=4.2, color=OCHRE, mec=INK, mew=0.5, zorder=4)
     ly = len(rows) + 0.25
     ax.plot([0.10, 0.10], [ly - 0.25, ly + 0.25], color=INK, lw=1.0)
-    ax.text(0.112, ly, r"$\pi$", va="center", fontsize=8)
+    ax.text(0.115, ly, r"$\pi$", va="center", fontsize=8)
     ax.plot(0.22, ly, "o", ms=4.2, mfc="white", mec=INK, mew=0.8)
-    ax.text(0.232, ly, "cutoff switch", va="center", fontsize=7.5)
+    ax.text(0.237, ly, "cutoff switch", va="center", fontsize=7.5)
     ax.plot(0.45, ly, "o", ms=4.2, color=OCHRE, mec=INK, mew=0.5)
-    ax.text(0.462, ly, "breadth switch", va="center", fontsize=7.5)
+    ax.text(0.467, ly, "breadth switch", va="center", fontsize=7.5)
     ax.set_yticks([len(rows) - 1 - k for k in range(len(rows))], [labels[r["name"]] for r in rows])
     ax.tick_params(axis="y", length=0, labelsize=7.5)
     ax.spines["left"].set_visible(False)
@@ -326,27 +313,22 @@ def fig2(th, chk):
 # Figure 3: convergence --------------------------------------------------------
 
 def fig3(rep, th, snap):
-    fig = plt.figure(figsize=(17.8 * CM, 13.2 * CM))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.05, 1], hspace=0.55, wspace=0.42)
+    fig = plt.figure(figsize=(17.8 * CM, 12.4 * CM))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.1, 1], width_ratios=[1, 1, 0.55],
+                          hspace=0.55, wspace=0.45)
 
-    # (a) Individual trajectories from one starting crowd.
-    ax = fig.add_subplot(gs[0, :])
-    T = len(snap["paths"]["0.5"]["paths"])
-    t = np.arange(T)
+    # (a) Individual trajectories from one starting crowd, first 60 rounds.
+    ax = fig.add_subplot(gs[0, 0:2])
+    R = 60
     for q in (0.05, 0.9, 0.5):
-        P = 100 * np.array(snap["paths"][str(q)]["paths"])
+        P = 100 * np.array(snap["paths"][str(q)]["paths"])[: R + 1]
+        t = np.arange(P.shape[0])
         for k in range(P.shape[1]):
-            ax.plot(t[1:], P[1:, k], color=QCOL[q], lw=0.45, alpha=0.5)
+            ax.plot(t, P[:, k], color=QCOL[q], lw=0.45, alpha=0.45)
         end = 100 * np.mean(snap["paths"][str(q)]["final"])
-        ax.text(T * 1.06, end, f"$q={q}$,  {end:.0f}% of cases", color=QCOL[q], va="center",
-                fontsize=8, clip_on=False)
-    start = 100 * np.array(snap["paths"]["0.5"]["start"])
-    ax.scatter(np.full(start.size, 0.62), start, s=4, color=INK, lw=0, alpha=0.55)
-    ax.set_xscale("log")
-    ax.set(xlim=(0.5, T - 1), ylim=(5, 55), xlabel="Round (log scale)",
-           ylabel="Each person's breadth (%)")
-    ax.set_xticks([0.62, 1, 10, 100], ["start", "1", "10", "100"])
-    ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+        ax.text(R + 2, end, f"$q={q}$", color=QCOL[q], va="center", fontsize=7.5, clip_on=False)
+    ax.set(xlim=(0, R), ylim=(5, 50), xlabel="Round", ylabel="Each person's breadth (%)")
+    ax.set_xticks([0, 20, 40, 60])
     head(ax, "a", "One crowd, three shared definitions")
 
     # (b) Mean breadth when people return towards their own view.
@@ -372,7 +354,7 @@ def fig3(rep, th, snap):
     head(ax, "b", "Holding on to one's own view")
 
     # (c) Direction under three learning rules.
-    ax = fig.add_subplot(gs[1, 1])
+    ax = fig.add_subplot(gs[1, 1:3])
     bare(ax)
     rules = [("copy", "Partial copying"), ("margin", "Error-scaled"), ("perceptron", "Fixed step")]
     qcols = [0.05, 0.2, 0.5, 0.9]
@@ -415,15 +397,14 @@ def fig4(th):
     acc = th["accounts"]
     rows = [("peer", "Peer exchange", "people learn from each other"),
             ("teacher", "Common teacher", "everyone learns from one fixed rule"),
-            ("rangefreq", "Range-frequency", "cases judged against recent cases")]
+            ("rangefreq", "Range-frequency", "")]
     cols = [(0.05, "included\ncases rare", "$q=0.05$"), (0.5, "balanced\n", "$q=0.5$"),
             (0.9, "included\ncases common", "$q=0.9$")]
     vmax = max(abs(r["change"]) for m, _, _ in rows for r in acc[m])
     for i, (mode, name, desc) in enumerate(rows):
         y = 2 - i
         ax.add_patch(Rectangle((-0.5, y - 0.48), 3.0, 0.96, color=PAPER if i % 2 == 0 else "white", lw=0))
-        ax.text(-0.62, y + 0.12, name, ha="right", va="center", fontsize=8.5)
-        ax.text(-0.62, y - 0.17, desc, ha="right", va="center", fontsize=7, color=GREY)
+        ax.text(-0.62, y, name, ha="right", va="center", fontsize=8)
         for j, (q, lab, ql) in enumerate(cols):
             r = next(r for r in acc[mode] if r["q"] == q)
             v = 100 * r["change"]
@@ -455,8 +436,6 @@ def fig4(th):
         ax.text(s[-1] + 0.025, m[-1], f"$q={q}$", color=QCOL[q], va="center", fontsize=8)
     ax.axhline(0, color=GREY, lw=0.5)
     ax.plot(0, 0, "o", ms=6.5, mfc="white", mec=INK, mew=0.8, zorder=5)
-    ax.annotate("everyone starts\nwith the same cutoff", xy=(0.005, 0.5), xytext=(0.05, 7.5),
-                fontsize=7.5, color=GREY, arrowprops=dict(arrowstyle="-", lw=0.4, color=GREY))
     ax.set(xlabel="Spread of starting cutoffs between people", ylabel="Change in breadth (points)",
            xlim=(-0.03, 0.6), ylim=(-9, 14))
     head(ax, "b", "No disagreement, no drift")
@@ -466,13 +445,15 @@ def fig4(th):
 
 # Figure 5: networks -----------------------------------------------------------
 
+NETMAP = LinearSegmentedColormap.from_list(
+    "net", ["#1F4E5F", "#3E8E8E", "#A7D0B8", "#F2E3B3", "#E9A15B", "#C4462D", "#7A1F2B"])
+
+
 def fig5(th, snap):
-    fig = plt.figure(figsize=(17.8 * CM, 17.0 * CM))
-    gs = fig.add_gridspec(3, 2, height_ratios=[1, 1, 0.05], hspace=0.42, wspace=0.28)
+    fig = plt.figure(figsize=(16.0 * CM, 15.0 * CM))
+    gs = fig.add_gridspec(2, 2, hspace=0.3, wspace=0.22)
     cnorm = Normalize(22, 31)
-    conv = th["convergence"]
-    titles = {"complete": "Everyone connected", "scalefree": "A few people with many links",
-              "ring": "Each person linked to four neighbours"}
+    titles = {"complete": "Everyone connected", "scalefree": "A few hubs", "ring": "Ring of neighbours"}
     where = {"complete": gs[0, 0], "scalefree": gs[0, 1], "ring": gs[1, 0]}
     for j, kind in enumerate(("complete", "scalefree", "ring")):
         ax = fig.add_subplot(where[kind])
@@ -484,53 +465,46 @@ def fig5(th, snap):
         G.add_nodes_from(range(n))
         G.add_edges_from(net["edges"])
         if kind == "scalefree":
-            pos = nx.kamada_kawai_layout(G)
+            pos = nx.spring_layout(G, seed=3, k=0.22, iterations=300)
             P = np.array([pos[i] for i in range(n)])
             P = (P - P.mean(0)) / np.abs(P - P.mean(0)).max()
             deg = np.array([G.degree(i) for i in range(n)])
-            sizes = 10 + 3.2 * deg
+            sizes = 12 + 3.5 * deg
             for a, b in G.edges():
-                ax.plot(*P[[a, b]].T, color=GREY, lw=0.35, alpha=0.55, zorder=1)
+                ax.plot(*P[[a, b]].T, color="#B9B3A8", lw=0.4, zorder=1)
         else:
             th_ = 2 * np.pi * np.arange(n) / n
             P = np.c_[np.cos(th_), np.sin(th_)]
-            sizes = np.full(n, 13.0)
-            if kind == "ring":
-                for a, b in G.edges():
-                    ax.plot(*P[[a, b]].T, color=GREY, lw=0.5, zorder=1)
-            else:
+            sizes = np.full(n, 16.0)
+            if kind == "complete":
                 rng = np.random.default_rng(0)
-                for _ in range(300):
+                for _ in range(150):
                     a, b = rng.choice(n, 2, replace=False)
-                    ax.plot(*P[[a, b]].T, color=GREY, lw=0.2, alpha=0.35, zorder=1)
-        ax.scatter(P[:, 0], P[:, 1], s=sizes, c=f, cmap=BREADTH, norm=cnorm, lw=0.3,
-                   edgecolors="white", zorder=2)
-        ax.set(xlim=(-1.15, 1.15), ylim=(-1.3, 1.15), aspect="equal")
-        cv = conv[f"{kind}|0.5"]
-        pct = lambda v: f"{100 * v:.2f}%" if v < 0.01 else f"{100 * v:.1f}%"
-        ax.text(0, -1.25, f"random pairs disagree on {pct(cv['dis_random'][-1])} of cases, "
-                f"neighbours on {pct(cv['dis_local'][-1])}", ha="center", fontsize=7.5)
+                    ax.plot(*P[[a, b]].T, color="#B9B3A8", lw=0.25, alpha=0.5, zorder=1)
+        ax.scatter(P[:, 0], P[:, 1], s=sizes, c=f, cmap=NETMAP, norm=cnorm, lw=0.35,
+                   edgecolors=INK, zorder=2)
+        ax.set(xlim=(-1.12, 1.12), ylim=(-1.12, 1.12), aspect="equal")
         head(ax, "abc"[j], titles[kind])
-    cax = fig.add_subplot(gs[2, 0])
-    sm = plt.cm.ScalarMappable(cmap=BREADTH, norm=cnorm)
+    cax = fig.add_axes([0.13, 0.035, 0.3, 0.012])
+    sm = plt.cm.ScalarMappable(cmap=NETMAP, norm=cnorm)
     cb = fig.colorbar(sm, cax=cax, orientation="horizontal")
     cb.outline.set_visible(False)
-    cb.ax.tick_params(size=0, labelsize=7.5, pad=2)
-    cb.set_label("Each person's breadth after 400 rounds, $q=0.5$ (%)", fontsize=8, labelpad=3)
+    cb.ax.tick_params(size=0, labelsize=7, pad=2)
+    cb.set_label("Each person's breadth (%)", fontsize=7.5, labelpad=3)
 
     # (d) Fixed narrow views at hubs or at random.
     ax = fig.add_subplot(gs[1, 1])
     d = th["fixed"]
     f = 100 * np.array(d["f"])
     ax.axhline(d["none"][0], color=GREY, lw=0.6, ls=(0, (2, 2)))
-    ax.text(26.5, d["none"][0] + 0.25, "no fixed views", ha="right", va="bottom", fontsize=7.5, color=GREY)
+    ax.text(26.5, d["none"][0] + 0.25, "none fixed", ha="right", va="bottom", fontsize=7, color=GREY)
     for pl, col, lab in (("random", GREY, "at random"), ("hubs", TEAL, "at hubs")):
         v = np.array(d[pl])
         ax.fill_between(f, v[:, 1], v[:, 2], color=col, alpha=0.18, lw=0)
         ax.plot(f, v[:, 0], color=col, lw=1.4)
         ax.plot(f, v[:, 0], "o", ms=3.4, color=col, mec="white", mew=0.5)
         ax.text(20.8, v[-1, 0], lab, va="center", fontsize=8, color=col)
-    ax.set(xlabel="People who keep a narrow view (%)", ylabel="Mean breadth of the others (%)",
+    ax.set(xlabel="People with a fixed narrow view (%)", ylabel="Mean breadth of others (%)",
            xlim=(0, 27))
     ax.set_xticks([1, 5, 10, 20])
     head(ax, "d", "Where fixed views sit")
