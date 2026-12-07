@@ -31,6 +31,7 @@ GREY = "#9A9488"
 LIGHT = "#D9D4CA"
 QCOL = {0.05: TEAL, 0.5: OCHRE, 0.9: RUST}
 BREADTH = LinearSegmentedColormap.from_list("breadth", [TEAL, "#9DB7B5", "#EDE5D3", "#D9A27E", RUST])
+DIVERGE = LinearSegmentedColormap.from_list("diverge", [TEAL, "#A9C9C6", "#F7F4EE", "#E3B29A", RUST])
 
 plt.rcParams.update({
     "font.family": "Fira Sans", "font.size": 7.5,
@@ -214,10 +215,8 @@ def fig2(th, chk):
     for bb, ls in ((bA, "-"), (bB, (0, (3, 1.5)))):
         ax.plot(g, bb * np.sqrt(2) - g, color=INK, lw=1.0, ls=ls)
     ax.set(xlim=(-3.2, 3.2), ylim=(-3.2, 3.2), aspect="equal")
-    ax.annotate("", xy=(3.1, -3.15), xytext=(-3.1, -3.15),
-                arrowprops=dict(arrowstyle="-|>", lw=0.6, color=GREY, mutation_scale=7))
-    ax.annotate("", xy=(-3.15, 3.1), xytext=(-3.15, -3.1),
-                arrowprops=dict(arrowstyle="-|>", lw=0.6, color=GREY, mutation_scale=7))
+    ax.plot([-3.1, 3.1], [-3.15, -3.15], color=GREY, lw=0.6)
+    ax.plot([-3.15, -3.15], [-3.1, 3.1], color=GREY, lw=0.6)
     ax.text(0, -3.5, "height score", ha="center", va="top", color=GREY)
     ax.text(-3.5, 0, "width score", ha="right", va="center", rotation=90, color=GREY)
     ax.text(2.1, 2.45, "both\ninclude", ha="center", fontsize=8, linespacing=1.1)
@@ -252,29 +251,23 @@ def fig2(th, chk):
     ax.set(xlim=(-0.5, 23.5), ylim=(-4.0, 13.2), aspect="equal")
     head(ax, "b", "Which cases reveal disagreement")
 
-    # (c) One round across starting breadth and q.
+    # (c) One round across starting breadth and q, as coloured cells.
     ax = fig.add_subplot(gs[1, 0])
     gr = th["one_round"]
     pis, qs = np.array(gr["pi"]), np.array(gr["q"])
     z = 100 * np.array(gr["change"])                 # rows q, columns starting breadth, points
-    ax.add_patch(Polygon([(0, 0), (1, 1), (0, 1)], color=RUST, alpha=0.07, lw=0))
-    ax.add_patch(Polygon([(0, 0), (1, 1), (1, 0)], color=TEAL, alpha=0.07, lw=0))
-    ax.plot([0, 1], [0, 1], color=INK, lw=0.6, ls=(0, (2, 2)))
-    scale = 0.075 / np.abs(z).max()
-    for i, q in enumerate(qs):
-        for j, p in enumerate(pis):
-            dx = z[i, j] * scale
-            col = RUST if dx > 0 else TEAL
-            ax.add_patch(FancyArrow(p - dx / 2, q, dx, 0, width=0.006, head_width=0.032,
-                                    head_length=min(0.025, abs(dx) * 0.6), length_includes_head=True,
-                                    color=col, lw=0))
-    ax.text(0.2, 0.86, "broadens", color=RUST, fontsize=8.5, ha="center")
-    ax.text(0.8, 0.12, "narrows", color=TEAL, fontsize=8.5, ha="center")
-    ax.text(0.97, 0.9, r"$q=\pi$", rotation=45, fontsize=8, ha="right")
-    ax.set(xlim=(0, 1), ylim=(0, 1), aspect="equal",
-           xlabel=r"Starting category breadth, $\pi$", ylabel=r"Chance of an included case, $q$")
-    ax.set_xticks([0, 0.5, 1], ["0", "0.5", "1"])
-    ax.set_yticks([0, 0.5, 1], ["0", "0.5", "1"])
+    vmax = np.abs(z).max()
+    k = np.arange(len(pis))
+    ax.imshow(z, origin="lower", cmap=DIVERGE, vmin=-vmax, vmax=vmax, aspect="equal",
+              extent=(-0.5, len(pis) - 0.5, -0.5, len(qs) - 0.5))
+    ax.plot([-0.5, len(pis) - 0.5], [-0.5, len(qs) - 0.5], color=INK, lw=0.7, ls=(0, (2, 2)))
+    lab = [f"{v:g}" for v in pis]
+    ax.set_xticks(k, lab, rotation=0)
+    ax.set_yticks(k, [f"{v:g}" for v in qs])
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.tick_params(length=0)
+    ax.set(xlabel=r"Starting category breadth, $\pi$", ylabel=r"Chance of an included case, $q$")
     head(ax, "c", "Change after one round")
 
     # (d) Where narrowing turns into broadening, across settings.
@@ -339,18 +332,17 @@ def fig3(rep, th, snap):
     ax.axvline(p0, color=GREY, lw=0.6, ls=(0, (2, 2)))
     for k, (a, b) in enumerate(zip(acc, ret)):
         ea, eb = 100 * (a["start"] + a["change"]), 100 * (b["start"] + b["change"])
-        col = RUST if ea > p0 else TEAL
-        ax.annotate("", xy=(ea, k), xytext=(p0, k),
-                    arrowprops=dict(arrowstyle="-|>", lw=1.2, color=col, mutation_scale=8, shrinkA=0, shrinkB=0))
-        ax.plot(eb, k, "o", ms=3.6, mfc="white", mec=col, mew=0.9)
+        col = RUST if ea > p0 + 0.3 else TEAL if ea < p0 - 0.3 else GREY
+        ax.plot([p0, ea], [k, k], color=col, lw=1.0, alpha=0.5)
+        ax.plot(ea, k, "o", ms=4.2, color=col, mec="white", mew=0.5)
+        ax.plot(eb, k, "o", ms=4.2, mfc="white", mec=col, mew=0.9)
     ax.set_yticks(range(len(acc)), [f"{r['q']:g}" for r in acc])
     ax.set(xlabel="Mean category breadth (%)", ylabel="$q$", xlim=(14, 32), ylim=(-0.7, len(acc) - 0.3))
-    ax.text(p0 + 0.3, len(acc) - 0.5, "start", fontsize=7.5, color=GREY)
-    ax.annotate("", xy=(27.0, 1.0), xytext=(24.6, 1.0),
-                arrowprops=dict(arrowstyle="-|>", lw=1.0, color=INK, mutation_scale=7, shrinkA=0, shrinkB=0))
-    ax.text(27.4, 1.0, r"$\lambda=0.02$", va="center", fontsize=7.5)
-    ax.plot(25.8, 0.1, "o", ms=3.6, mfc="white", mec=INK, mew=0.9)
-    ax.text(27.4, 0.1, r"$\lambda=0.1$", va="center", fontsize=7.5)
+    ax.text(p0 + 0.3, len(acc) - 0.5, "start", fontsize=7, color=GREY)
+    ax.plot(26.0, 1.0, "o", ms=4.2, color=INK, mec="white", mew=0.5)
+    ax.text(26.8, 1.0, r"$\lambda=0.02$", va="center", fontsize=7)
+    ax.plot(26.0, 0.1, "o", ms=4.2, mfc="white", mec=INK, mew=0.9)
+    ax.text(26.8, 0.1, r"$\lambda=0.1$", va="center", fontsize=7)
     head(ax, "b", "Holding on to one's own view")
 
     # (c) Direction under three learning rules.
@@ -374,12 +366,10 @@ def fig3(rep, th, snap):
             sgn = 1 if v > 0 else -1
             tri = [(j - w / 2, y - sgn * h / 2), (j + w / 2, y - sgn * h / 2), (j, y + sgn * h / 2)]
             ax.add_patch(Polygon(tri, color=RUST if v > 0 else TEAL, lw=0))
-            ax.text(j, y - 0.45, signed(v), ha="center", va="center", fontsize=7, color=GREY)
     for j, q in enumerate(qcols):
         ax.text(j, 2.7, f"{q:g}", ha="center", fontsize=8)
     ax.text(1.5, 3.05, "$q$", ha="center", fontsize=8.5)
-    ax.text(1.5, -0.98, "change in breadth (points)", ha="center", fontsize=7.5, color=GREY)
-    ax.set(xlim=(-3.3, 3.5), ylim=(-1.15, 3.3))
+    ax.set(xlim=(-3.3, 3.5), ylim=(1.4 - 2.0, 3.3))
     head(ax, "c", "Same direction without copying")
     place_heads(fig)
     return fig
@@ -389,40 +379,25 @@ def fig3(rep, th, snap):
 
 def fig4(th):
     fig = plt.figure(figsize=(17.8 * CM, 7.2 * CM))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.45, 1], wspace=0.3)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.25, 1], wspace=0.55)
 
-    # (a) Prediction matrix.
+    # (a) Change against q under three ways of learning.
     ax = fig.add_subplot(gs[0])
-    bare(ax)
     acc = th["accounts"]
-    rows = [("peer", "Peer exchange", "people learn from each other"),
-            ("teacher", "Common teacher", "everyone learns from one fixed rule"),
-            ("rangefreq", "Range-frequency", "")]
-    cols = [(0.05, "included\ncases rare", "$q=0.05$"), (0.5, "balanced\n", "$q=0.5$"),
-            (0.9, "included\ncases common", "$q=0.9$")]
-    vmax = max(abs(r["change"]) for m, _, _ in rows for r in acc[m])
-    for i, (mode, name, desc) in enumerate(rows):
-        y = 2 - i
-        ax.add_patch(Rectangle((-0.5, y - 0.48), 3.0, 0.96, color=PAPER if i % 2 == 0 else "white", lw=0))
-        ax.text(-0.62, y, name, ha="right", va="center", fontsize=8)
-        for j, (q, lab, ql) in enumerate(cols):
-            r = next(r for r in acc[mode] if r["q"] == q)
-            v = 100 * r["change"]
-            L = 0.78 * abs(r["change"]) / vmax
-            col = RUST if v > 0.3 else TEAL if v < -0.3 else GREY
-            if abs(v) > 0.3:
-                ax.add_patch(FancyArrow(j - 0.12, y - np.sign(v) * L / 2, 0, np.sign(v) * L, width=0.035,
-                                        head_width=0.13, head_length=min(0.09, L * 0.6),
-                                        length_includes_head=True, color=col, lw=0))
-            else:
-                ax.plot([j - 0.2, -0.04 + j], [y, y], color=GREY, lw=1.2)
-            ax.text(j + 0.1, y, signed(v), ha="left", va="center", fontsize=8, color=col)
-    for j, (q, lab, ql) in enumerate(cols):
-        ax.text(j, 2.68, lab, ha="center", va="bottom", fontsize=8, linespacing=1.1)
-        ax.text(j, 2.58, ql, ha="center", va="top", fontsize=7.5, color=GREY)
-    ax.text(1.0, -0.8, "change in mean category breadth after 300 rounds (points)",
-            ha="center", fontsize=7.5, color=GREY)
-    ax.set(xlim=(-2.3, 2.55), ylim=(-0.92, 3.2))
+    styles = [("peer", "Peer exchange", OCHRE), ("teacher", "Common teacher", GREY),
+              ("rangefreq", "Range-frequency", INK)]
+    ax.axhline(0, color=GREY, lw=0.5)
+    ax.axvline(th["reference_breadth"], color=GREY, lw=0.5, ls=(0, (2, 2)))
+    for mode, name, col in styles:
+        qs = np.array([r["q"] for r in acc[mode]])
+        v = 100 * np.array([r["change"] for r in acc[mode]])
+        ax.plot(qs, v, color=col, lw=1.4)
+        ax.plot(qs, v, "o", ms=3.4, color=col, mec="white", mew=0.5)
+        ax.text(0.92, v[-1], name, color=col, va="center", fontsize=7.5)
+    ax.text(th["reference_breadth"] + 0.01, 12.5, "base rate", fontsize=7, color=GREY)
+    ax.set(xlabel="Chance of an included case, $q$", ylabel="Change in breadth (points)",
+           xlim=(0, 0.9), ylim=(-17, 14))
+    ax.set_xticks([0.05, 0.2, 0.5, 0.9], ["0.05", "0.2", "0.5", "0.9"])
     head(ax, "a", "Same cases, opposite predictions")
 
     # (b) Drift needs differences between people.
