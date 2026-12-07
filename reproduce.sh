@@ -21,6 +21,7 @@ With no stage, this script prints help and runs no analyses.
   uncertainty [opts] Refresh local uncertainty and derivative diagnostics
   fitted-scenarios   Refresh reference, calibration and spread scenarios from checked fits
   scenarios          Run the separate fixed-setting general-model simulations
+  theory             Run the theory-paper simulations and draw its four figures
   raw-targets        Optional replacement of targets from Study 2 and Study 3 CSVs
   raw-observed       Optional observed analyses from Study 2, Study 3 and Study 4 CSVs
 
@@ -112,6 +113,13 @@ case "$stage" in
       run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" "$script"
     done
     python_stage src/repeated_sensitivity.py --workers "$REPRO_WORKERS"
+    ;;
+  theory)
+    no_arguments "$@"
+    run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" theory_sims.py
+    run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" theory_sims.py --snapshots
+    run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" theory_sims.py --checks
+    run_at "$REPRO_ROOT/src" "$REPRO_PYTHON" theory_figs.py
     ;;
   raw-targets)
     no_arguments "$@"
