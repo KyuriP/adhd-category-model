@@ -1,34 +1,32 @@
 """Simulations for the theory paper.
 
-Five analyses, all with linear two-feature boundaries and x ~ N(0, I).
+All analyses use linear two-feature boundaries and cases x ~ N(0, I). An agent
+with cutoff b includes a share 1 - Phi(b) of all cases, its category breadth.
 
-1. Accounts. Change in mean category breadth against q under three ways of
-   learning. Peer exchange uses partial copying from a random neighbour, as in
-   network_model.py. A common teacher supplies every example from one fixed
-   reference boundary. Prevalence tracking has no teacher. Each agent sees cases
-   drawn with probability q from inside the reference category and moves its
-   cutoff to keep its own rate of positive judgements at the rate it would have
-   under random sampling of cases. This is a simple stand-in for
-   range-frequency accounts of prevalence-induced concept change. The rangefreq
-   mode replaces it with Parducci's range-frequency judgement, the account
-   Levari (2022) used for prevalence-induced concept change. Each agent judges
-   a case by w*R + (1-w)*F relative to the last K cases it has seen, and keeps
-   the criterion it had under random sampling.
-2. Disagreement. Change in breadth under peer exchange as the spread of
-   initial cutoffs (s_b) varies.
-3. Convergence. Mean breadth and disagreement over time on complete, ring and
-   scale-free networks. Disagreement is the probability that two agents judge
-   a random case differently, for random pairs and for neighbouring pairs.
+main() writes ../results/theory_sims.json with
+  accounts     change in mean breadth against q under peer exchange, a common
+               teacher and range-frequency judgement (lambda = 0.02),
+  peer_return_0.1  peer exchange with a stronger return, lambda = 0.1,
+  one_round    change after one round across starting breadth and q,
+  spread       change under peer exchange as the spread of starting cutoffs
+               varies,
+  convergence  mean breadth and disagreement over 400 rounds on complete, ring
+               and scale-free networks,
+  fixed        mean breadth among learners when some people keep a fixed
+               narrow view, at hubs or at random positions.
+checks() writes ../results/theory_checks.json with
+  robustness   the q at which peer exchange switches from narrowing to
+               broadening, in mean breadth and in mean cutoff, and the value
+               predicted from pairs of cutoffs,
+  selection    sources that show random, typical or borderline cases.
+snapshots() writes ../results/theory_snapshots.json with single populations
+for the figures.
 
-4. Robustness. The value of q at which peer exchange switches from narrowing
-   to broadening, across the spread of cutoffs, the spread of angles, eta and
-   the starting breadth.
-5. Selection within a set. Sources show random, typical or borderline cases
-   from the set they chose.
-
-Writes ../results/theory_sims.json and ../results/theory_checks.json.
+Changes in breadth compare the mean over rounds T-59 to T with the starting
+mean. Intervals are 95% normal intervals across independent populations.
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -36,15 +34,20 @@ from scipy.stats import norm
 
 from chain_model import PHI_DSM, S_PHI, prior_angle
 from network_model import build, examples
+import network_model as nm
 
-BASE = dict(mu_b=0.85, s_b=0.31, eta=0.28, n=10, s_phi=S_PHI, kappa=0.05)
-OUT = Path(__file__).resolve().parent.parent / "results" / "theory_sims.json"
+BASE = dict(mu_b=0.85, s_b=0.31, eta=0.28, n=10, s_phi=S_PHI)
+RES = Path(__file__).resolve().parent.parent / "results"
+WINDOW = 60          # rounds averaged at the end of each run
 
 
 def examples_sel(rng, phi_t, b_t, n, q, select="random", k=3):
-    """Like network_model.examples, but the source can prefer typical cases
-    (far from its boundary) or borderline cases (close to it). Each case is the
-    most or least extreme of k draws from the chosen side."""
+    """Cases shown by each source, as in network_model.examples.
+
+    With select='typical' or 'borderline' the source draws k candidates from
+    the side it chose and shows the one farthest from or closest to its own
+    boundary.
+    """
     if select == "random":
         return examples(rng, phi_t, b_t, n, q)
     C = phi_t.shape[0]
@@ -61,15 +64,40 @@ def examples_sel(rng, phi_t, b_t, n, q, select="random", k=3):
     return t[..., None] * u[:, None, :] + s[..., None] * w[:, None, :], lab
 
 
-def rf_threshold(win, c, w=0.5, iters=40):
-    """Score z at which w*R(z) + (1-w)*F(z) equals c, for each row of win."""
-    lo_w, hi_w = win.min(1), win.max(1)
-    a, b = np.full(len(c), -6.0), np.full(len(c), 6.0)
-    for _ in range(iters):
-        m = (a + b) / 2
-        J = w * (m - lo_w) / (hi_w - lo_w) + (1 - w) * (win < m[:, None]).mean(1)
-        a, b = np.where(J < c, m, a), np.where(J < c, b, m)
-    return (a + b) / 2
+def rf_judgement(win, z, w=0.5):
+    """Range-frequency judgement of score z against each row of recent scores."""
+    lo, hi = win.min(1), win.max(1)
+    return w * (z - lo) / (hi - lo) + (1 - w) * (win < z[:, None]).mean(1)
+
+
+def rf_threshold(win, c, w=0.5):
+    """Score at which the range-frequency judgement equals c, for each row.
+
+    J(z) = w (z - min) / (max - min) + (1 - w) F(z), with F(z) the share of
+    recent scores below z. J rises in z, linearly between consecutive sorted
+    scores and with a small jump at each of them. We return the smallest z with
+    J(z) >= c. On the first piece whose linear solution does not exceed its
+    right end, that is the solution itself, or the left end when c falls in the
+    jump there.
+    """
+    S = np.sort(win, 1)
+    M, K = S.shape
+    lo, hi = S[:, 0], S[:, -1]
+    k = np.arange(K + 1)
+    z = lo[:, None] + (hi - lo)[:, None] * (c[:, None] - (1 - w) * k / K) / w
+    left = np.concatenate([np.full((M, 1), -np.inf), S], 1)       # S_{k-1}
+    right = np.concatenate([S, np.full((M, 1), np.inf)], 1)       # S_k
+    first = (z <= right).argmax(1)
+    rows = np.arange(M)
+    return np.maximum(z[rows, first], left[rows, first])
+
+
+def distinct_pairs(rng, N, R, n):
+    """n random pairs of different agents within each of R populations."""
+    offs = np.repeat(np.arange(R) * N, n)
+    i = rng.integers(0, N, R * n)
+    j = (i + rng.integers(1, N, R * n)) % N
+    return np.stack([i + offs, j + offs], 1)
 
 
 def disagreement(b, phi, pairs, cases):
@@ -82,6 +110,13 @@ def disagreement(b, phi, pairs, cases):
 def simulate(mode="peer", kind="complete", N=200, R=20, T=300, q=0.5, lam=0.02,
              seed=0, record_every=10, track_disagreement=False, select="random",
              K=200, w_rf=0.5, **over):
+    """Run R populations of N agents for T rounds.
+
+    mode='peer'      each agent learns from a random neighbour,
+    mode='teacher'   every source holds the fixed rule (pi/4, mu_b),
+    mode='rangefreq' no source; each agent judges cases by Parducci's
+                     range-frequency rule against its last K scores.
+    """
     p = dict(BASE, **over)
     rng = np.random.default_rng(seed)
     M = R * N
@@ -95,24 +130,21 @@ def simulate(mode="peer", kind="complete", N=200, R=20, T=300, q=0.5, lam=0.02,
         degf = deg.ravel()
     if track_disagreement:
         cases = rng.standard_normal((2000, 2))
-        offs = np.repeat(np.arange(R) * N, 500)
-        rand_pairs = np.stack([rng.integers(0, N, R * 500) + offs,
-                               rng.integers(0, N, R * 500) + offs], 1)
+        rand_pairs = distinct_pairs(rng, N, R, 500)
         if mode == "peer":
             edges = np.array([(r * N + i, r * N + j) for r, g in enumerate(graphs)
                               for i, j in g.edges()])
             edge_pairs = edges[rng.choice(len(edges), min(len(edges), R * 500), replace=False)]
-
-    # Prevalence tracking keeps each agent's positive rate at the rate it would
-    # have if cases were drawn at random from the whole population.
-    target = 1 - norm.cdf(prior_b)
     if mode == "rangefreq":
-        # Context of recent scores, starting from random sampling of cases.
+        # Recent scores start as a random sample of cases, and the criterion is
+        # the judgement of the agent's starting cutoff against them.
         win = rng.standard_normal((M, K))
-        lo_w, hi_w = win.min(1), win.max(1)
-        crit = w_rf * (prior_b - lo_w) / (hi_w - lo_w) + (1 - w_rf) * (win < prior_b[:, None]).mean(1)
+        crit = rf_judgement(win, prior_b, w_rf)
         pos = 0
 
+    start_rep = (1 - norm.cdf(b)).reshape(R, N).mean(1)
+    start_cut = b.reshape(R, N).mean(1)
+    tail, tail_cut = np.zeros(R), np.zeros(R)
     rec = dict(t=[], breadth=[], dis_random=[], dis_local=[])
     for t in range(T + 1):
         if t % record_every == 0 or t == T:
@@ -122,38 +154,215 @@ def simulate(mode="peer", kind="complete", N=200, R=20, T=300, q=0.5, lam=0.02,
                 rec["dis_random"].append(disagreement(b, phi, rand_pairs, cases))
                 if mode == "peer":
                     rec["dis_local"].append(disagreement(b, phi, edge_pairs, cases))
+        if t > T - WINDOW:
+            tail += (1 - norm.cdf(b)).reshape(R, N).mean(1)
+            tail_cut += b.reshape(R, N).mean(1)
         if t == T:
             break
         if mode == "rangefreq":
             x, _ = examples(rng, ref_phi, ref_b, p["n"], q)
             u = np.stack([np.cos(phi), np.sin(phi)], -1)
-            sc = np.einsum("mnk,mk->mn", x, u)
             idx = (pos + np.arange(p["n"])) % K
-            win[:, idx] = sc
+            win[:, idx] = np.einsum("mnk,mk->mn", x, u)
             pos = (pos + p["n"]) % K
             b = rf_threshold(win, crit, w_rf)
             continue
-        if mode == "prevalence":
-            x, _ = examples(rng, ref_phi, ref_b, p["n"], q)
-            u = np.stack([np.cos(phi), np.sin(phi)], -1)
-            yes = (np.einsum("mnk,mk->mn", x, u) > b[:, None]).mean(1)
-            b = b + p["kappa"] * (yes - target)
+        if mode == "peer":
+            teacher = nb[np.arange(M), (rng.random(M) * degf).astype(np.int64)]
+            bt, pt = b[teacher], phi[teacher]
         else:
-            if mode == "peer":
-                teacher = nb[np.arange(M), (rng.random(M) * degf).astype(np.int64)]
-                bt, pt = b[teacher], phi[teacher]
-            else:                                           # common teacher
-                bt, pt = ref_b, ref_phi
-            x, lab = examples_sel(rng, pt, bt, p["n"], q, select)
-            for j in range(p["n"]):
-                u = np.stack([np.cos(phi), np.sin(phi)], -1)
-                dis = ((x[:, j] * u).sum(-1) > b) != lab[:, j]
-                phi = np.where(dis, phi + p["eta"] * (pt - phi), phi)
-                b = np.where(dis, b + p["eta"] * (bt - b), b)
-            phi = phi + lam * (prior_phi - phi)
+            bt, pt = ref_b, ref_phi
+        x, lab = examples_sel(rng, pt, bt, p["n"], q, select)
+        for j in range(p["n"]):
+            u = np.stack([np.cos(phi), np.sin(phi)], -1)
+            dis = ((x[:, j] * u).sum(-1) > b) != lab[:, j]
+            phi = np.where(dis, phi + p["eta"] * (pt - phi), phi)
+            b = np.where(dis, b + p["eta"] * (bt - b), b)
+        phi = phi + lam * (prior_phi - phi)
         b = b + lam * (prior_b - b)
-    rec["final_by_replicate"] = (1 - norm.cdf(b)).reshape(R, N).mean(1).tolist()
+    d = tail / min(WINDOW, T + 1) - start_rep
+    rec["start"] = float(start_rep.mean())
+    rec["change"] = float(d.mean())
+    rec["ci"] = float(1.96 * d.std(ddof=1) / np.sqrt(R))
+    rec["change_by_population"] = d.tolist()
+    rec["cutoff_change"] = float((tail_cut / min(WINDOW, T + 1) - start_cut).mean())
     return rec
+
+
+def pairwise_switch(mu_b, s_b, n=400_000, seed=0):
+    """q at which the two-person drift, averaged over pairs of cutoffs, is zero.
+
+    For cutoffs b1 < b2 the expected change in their mean cutoff per case is
+    eta (b2 - b1) G / 4 [(1 - q) / Phi(b2) - q / (1 - Phi(b1))], with
+    G = Phi(b2) - Phi(b1). It is linear in q, so averaging over pairs drawn from
+    N(mu_b, s_b^2) gives q* = E[A] / (E[A] + E[B]) with A and B the two terms.
+    """
+    rng = np.random.default_rng(seed)
+    x, y = mu_b + s_b * rng.standard_normal((2, n))
+    lo, hi = np.minimum(x, y), np.maximum(x, y)
+    g = (hi - lo) * (norm.cdf(hi) - norm.cdf(lo))
+    A, B = (g / norm.cdf(hi)).mean(), (g / (1 - norm.cdf(lo))).mean()
+    return float(A / (A + B))
+
+
+def switch_point(qs, ch):
+    """Interpolated q at which the change in breadth crosses zero."""
+    for i in range(len(qs) - 1):
+        if ch[i] <= 0 < ch[i + 1]:
+            return qs[i] + (qs[i + 1] - qs[i]) * (-ch[i]) / (ch[i + 1] - ch[i])
+    return None
+
+
+def short(rec):
+    return {k: rec[k] for k in ("start", "change", "ci")}
+
+
+def one_round_grid(M=40_000):
+    """Change in mean breadth after one round, across starting breadth and q.
+
+    Each of M agents learns from another agent chosen at random. Starting
+    cutoffs are spread by s_b around the cutoff that gives the starting breadth.
+    """
+    pis = [0.05, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95]
+    qs = list(pis)
+    change, cutoff = [], []
+    agree = agree_cut = total = 0
+    for q in qs:
+        row, crow = [], []
+        for pi in pis:
+            rng = np.random.default_rng(0)
+            b = norm.ppf(1 - pi) + BASE["s_b"] * rng.standard_normal(M)
+            phi = prior_angle(rng.standard_normal(M), BASE["s_phi"])
+            src = (np.arange(M) + rng.integers(1, M, M)) % M
+            bt, pt = b[src], phi[src]
+            x, lab = examples(rng, pt, bt, BASE["n"], q)
+            b2, phi2 = b.copy(), phi.copy()
+            for j in range(BASE["n"]):
+                u = np.stack([np.cos(phi2), np.sin(phi2)], -1)
+                dis = ((x[:, j] * u).sum(-1) > b2) != lab[:, j]
+                phi2 = np.where(dis, phi2 + BASE["eta"] * (pt - phi2), phi2)
+                b2 = np.where(dis, b2 + BASE["eta"] * (bt - b2), b2)
+            d = float(np.mean(norm.cdf(b) - norm.cdf(b2)))      # change in breadth
+            dc = float(np.mean(b2 - b))                         # change in cutoff
+            row.append(d)
+            crow.append(dc)
+            if q != pi:
+                total += 1
+                agree += int(np.sign(d) == np.sign(q - pi))
+                agree_cut += int(np.sign(-dc) == np.sign(q - pi))
+        change.append(row)
+        cutoff.append(crow)
+    print("one round sign agreement, breadth", agree, total, "cutoff", agree_cut, flush=True)
+    return dict(pi=pis, q=qs, change=change, cutoff_change=cutoff,
+                sign_agreement=[agree, total], sign_agreement_cutoff=[agree_cut, total])
+
+
+def fixed_views():
+    """Fixed narrow views (5% breadth) on scale-free networks, q = 0.5, lambda = 0.1.
+
+    The same 40 networks and the same starting learners are used in every
+    condition, so differences between conditions are paired.
+    """
+    def per_net(f=0.0, placement="random"):
+        r = nm.run("scalefree", N=200, R=40, T=300, lam=0.1, pos_frac=0.5, seed=31,
+                   f=f, placement=placement, place_seed=10031)
+        return r["final_prev"]
+
+    def ci(v):
+        v = 100 * np.asarray(v)
+        h = 1.96 * v.std(ddof=1) / np.sqrt(len(v))
+        return [float(v.mean()), float(v.mean() - h), float(v.mean() + h)]
+
+    none = per_net()
+    out = dict(f=[0.01, 0.02, 0.05, 0.1, 0.2], none=ci(none), hubs=[], random=[],
+               reduction_hubs=[], reduction_random=[])
+    runs = {}
+    for pl in ("hubs", "random"):
+        for f in out["f"]:
+            v = per_net(f, pl)
+            runs[(pl, f)] = v
+            out[pl].append(ci(v))
+            out["reduction_" + pl].append(ci(none - v))
+            print("fixed", pl, f, round(out[pl][-1][0], 2), flush=True)
+    out["hubs2_minus_random10"] = ci((none - runs[("hubs", 0.02)]) - (none - runs[("random", 0.1)]))
+    return out
+
+
+def main():
+    out = dict(settings=dict(BASE, N=200, R=20, T=300, lam=0.02, window=WINDOW,
+                             note="breadth is the mean included share of x ~ N(0, I)"))
+    qs = [0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9]
+    out["accounts"] = {}
+    for mode in ("peer", "teacher", "rangefreq"):
+        rows = []
+        for q in qs:
+            rec = simulate(mode, q=q, seed=11)
+            rows.append(dict(q=q, **short(rec)))
+            print(mode, q, round(100 * rec["change"], 2), flush=True)
+        out["accounts"][mode] = rows
+    out["reference_breadth"] = float(1 - norm.cdf(BASE["mu_b"]))
+    out["peer_return_0.1"] = []
+    for q in qs:
+        rec = simulate("peer", q=q, seed=11, lam=0.1)
+        out["peer_return_0.1"].append(dict(q=q, **short(rec)))
+        print("peer lam 0.1", q, round(100 * rec["change"], 2), flush=True)
+    out["one_round"] = one_round_grid()
+
+    out["spread"] = []
+    for s_b in [0.0, 0.1, 0.2, 0.31, 0.45]:
+        for q in (0.05, 0.5, 0.9):
+            rec = simulate("peer", q=q, seed=12, s_b=s_b)
+            out["spread"].append(dict(s_b=s_b, q=q, **short(rec)))
+            print("spread", s_b, q, round(100 * rec["change"], 2), flush=True)
+
+    out["convergence"] = {}
+    for kind in ("complete", "ring", "scalefree"):
+        for q in (0.05, 0.5, 0.9):
+            rec = simulate("peer", kind=kind, q=q, lam=0.0, T=400, R=10, seed=13,
+                           record_every=5, track_disagreement=True)
+            rec.pop("change_by_population")
+            out["convergence"][f"{kind}|{q}"] = rec
+            print("convergence", kind, q, round(rec["breadth"][-1], 4),
+                  round(rec["dis_random"][0], 4), round(rec["dis_random"][-1], 4),
+                  round(rec["dis_local"][-1], 4), flush=True)
+
+    out["fixed"] = fixed_views()
+    (RES / "theory_sims.json").write_text(json.dumps(out, indent=1))
+    print("Saved", RES / "theory_sims.json")
+
+
+def checks():
+    out = {"robustness": [], "selection": []}
+    qs = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.7, 0.9]
+    settings = [("baseline", {}),
+                ("spread of cutoffs 0.1", dict(s_b=0.1)), ("spread of cutoffs 0.2", dict(s_b=0.2)),
+                ("spread of cutoffs 0.45", dict(s_b=0.45)),
+                ("no angle spread", dict(s_phi=0.0)), ("angle spread 30 degrees", dict(s_phi=np.deg2rad(30))),
+                ("small differences", dict(s_b=0.1, s_phi=0.0)),
+                ("eta 0.1", dict(eta=0.1)), ("eta 0.5", dict(eta=0.5)),
+                ("narrow start", dict(mu_b=1.28)), ("broad start", dict(mu_b=0.385)),
+                ("majority category", dict(mu_b=-0.5))]
+    wide = [0.05, 0.2, 0.35, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9]
+    for name, over in settings:
+        grid = wide if name == "majority category" else qs
+        recs = [simulate("peer", q=q, R=10, seed=31, **over) for q in grid]
+        ch = [r["change"] for r in recs]
+        p = dict(BASE, **over)
+        row = dict(name=name, over={k: float(v) for k, v in over.items()}, q=grid, change=ch,
+                   ci=[r["ci"] for r in recs], start=recs[0]["start"],
+                   breadth_at_mean_cutoff=float(1 - norm.cdf(p["mu_b"])),
+                   switch=switch_point(grid, ch), predicted_switch=pairwise_switch(p["mu_b"], p["s_b"]),
+                   cutoff_change=[r["cutoff_change"] for r in recs],
+                   switch_cutoff=switch_point(grid, [-r["cutoff_change"] for r in recs]))
+        out["robustness"].append(row)
+        print(name, round(row["start"], 3), row["switch"], row["predicted_switch"], flush=True)
+    for select in ("random", "typical", "borderline"):
+        for q in (0.05, 0.2, 0.5, 0.9):
+            rec = simulate("peer", q=q, seed=32, select=select)
+            out["selection"].append(dict(select=select, q=q, **short(rec)))
+            print(select, q, round(100 * rec["change"], 2), flush=True)
+    (RES / "theory_checks.json").write_text(json.dumps(out, indent=1))
+    print("Saved", RES / "theory_checks.json")
 
 
 def snapshot(kind="complete", N=200, T=400, q=0.5, lam=0.0, seed=21, keep=60, every=1):
@@ -192,49 +401,6 @@ def snapshot(kind="complete", N=200, T=400, q=0.5, lam=0.0, seed=21, keep=60, ev
                 edges=[[int(i), int(j)] for i, j in graphs[0].edges()])
 
 
-def switch_point(qs, ch):
-    """Interpolated q at which the change in breadth crosses zero."""
-    for i in range(len(qs) - 1):
-        if ch[i] <= 0 < ch[i + 1]:
-            return qs[i] + (qs[i + 1] - qs[i]) * (-ch[i]) / (ch[i + 1] - ch[i])
-    return None
-
-
-def checks():
-    out = {"robustness": [], "selection": [], "rangefreq": []}
-    qs = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.7, 0.9]
-    settings = [("baseline", {}),
-                ("spread of cutoffs 0.1", dict(s_b=0.1)), ("spread of cutoffs 0.2", dict(s_b=0.2)),
-                ("spread of cutoffs 0.45", dict(s_b=0.45)),
-                ("no angle spread", dict(s_phi=0.0)), ("angle spread 30 degrees", dict(s_phi=np.deg2rad(30))),
-                ("small differences", dict(s_b=0.1, s_phi=0.0)),
-                ("eta 0.1", dict(eta=0.1)), ("eta 0.5", dict(eta=0.5)),
-                ("narrow start", dict(mu_b=1.28)), ("broad start", dict(mu_b=0.385))]
-    for name, over in settings:
-        ch, start = [], None
-        for q in qs:
-            rec = simulate("peer", q=q, R=10, seed=31, **over)
-            ch.append(change(rec)); start = rec["breadth"][0]
-        mu = over.get("mu_b", BASE["mu_b"])
-        row = dict(name=name, over={k: float(v) for k, v in over.items()}, q=qs, change=ch,
-                   start=start, breadth_at_mean_cutoff=float(1 - norm.cdf(mu)),
-                   switch=switch_point(qs, ch))
-        out["robustness"].append(row)
-        print(name, round(start, 3), round(row["breadth_at_mean_cutoff"], 3), row["switch"], flush=True)
-    for select in ("random", "typical", "borderline"):
-        for q in (0.05, 0.2, 0.5, 0.9):
-            rec = simulate("peer", q=q, seed=32, select=select)
-            out["selection"].append(dict(select=select, q=q, change=change(rec), ci=ci(rec)))
-            print(select, q, round(100 * out["selection"][-1]["change"], 2), flush=True)
-    for q in [0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9]:
-        rec = simulate("rangefreq", q=q, seed=11)
-        out["rangefreq"].append(dict(q=q, start=rec["breadth"][0], change=change(rec), ci=ci(rec)))
-        print("rangefreq", q, round(100 * out["rangefreq"][-1]["change"], 2), flush=True)
-    path = OUT.with_name("theory_checks.json")
-    path.write_text(json.dumps(out, indent=1))
-    print("Saved", path)
-
-
 def snapshots():
     out = {"paths": {}, "networks": {}}
     for q in (0.05, 0.5, 0.9):
@@ -243,60 +409,11 @@ def snapshots():
     for kind in ("complete", "scalefree", "ring"):
         s = snapshot(kind, T=400, q=0.5, keep=2)
         out["networks"][kind] = dict(final=s["final"], start=s["start"], edges=s["edges"])
-    path = OUT.with_name("theory_snapshots.json")
-    path.write_text(json.dumps(out))
-    print("Saved", path)
-
-
-def change(rec, last=6):
-    """Change in mean breadth, averaging the last recorded points (last 60 rounds)."""
-    return float(np.mean(rec["breadth"][-last:]) - rec["breadth"][0])
-
-
-def ci(rec):
-    v = np.array(rec["final_by_replicate"]) - rec["breadth"][0]
-    return float(1.96 * v.std(ddof=1) / np.sqrt(len(v)))
-
-
-def main():
-    out = dict(settings=dict(BASE, N=200, R=20, T=300, lam=0.02,
-                             note="breadth is the mean included share of x ~ N(0, I)"))
-    qs = [0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9]
-    out["accounts"] = {}
-    for mode in ("peer", "teacher", "prevalence"):
-        rows = []
-        for q in qs:
-            rec = simulate(mode, q=q, seed=11)
-            rows.append(dict(q=q, start=rec["breadth"][0], change=change(rec), ci=ci(rec)))
-            print(mode, q, round(rows[-1]["change"], 4), flush=True)
-        out["accounts"][mode] = rows
-    out["reference_breadth"] = float(1 - norm.cdf(BASE["mu_b"]))
-
-    out["spread"] = []
-    for s_b in [0.0, 0.1, 0.2, 0.31, 0.45]:
-        for q in (0.05, 0.5, 0.9):
-            rec = simulate("peer", q=q, seed=12, s_b=s_b)
-            out["spread"].append(dict(s_b=s_b, q=q, start=rec["breadth"][0],
-                                      change=change(rec), ci=ci(rec)))
-            print("spread", s_b, q, round(out["spread"][-1]["change"], 4), flush=True)
-
-    out["convergence"] = {}
-    for kind in ("complete", "ring", "scalefree"):
-        for q in (0.05, 0.5, 0.9):
-            rec = simulate("peer", kind=kind, q=q, lam=0.0, T=400, R=10, seed=13,
-                           record_every=5, track_disagreement=True)
-            rec.pop("final_by_replicate")
-            out["convergence"][f"{kind}|{q}"] = rec
-            print("convergence", kind, q, round(rec["breadth"][-1], 4),
-                  round(rec["dis_random"][0], 4), round(rec["dis_random"][-1], 4),
-                  round(rec["dis_local"][-1], 4), flush=True)
-
-    OUT.write_text(json.dumps(out, indent=1))
-    print("Saved", OUT)
+    (RES / "theory_snapshots.json").write_text(json.dumps(out))
+    print("Saved", RES / "theory_snapshots.json")
 
 
 if __name__ == "__main__":
-    import sys
     if "--snapshots" in sys.argv:
         snapshots()
     elif "--checks" in sys.argv:
