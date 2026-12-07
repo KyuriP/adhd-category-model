@@ -1,29 +1,14 @@
 """Simulations for the theory paper.
 
-All analyses use linear two-feature boundaries and cases x ~ N(0, I). An agent
-with cutoff b includes a share 1 - Phi(b) of all cases, its category breadth.
+Agents have linear boundaries on two features and cases are x ~ N(0, I), so an
+agent with cutoff b includes a share 1 - Phi(b) of cases (its breadth).
 
-main() writes ../results/theory_sims.json with
-  accounts     change in mean breadth against q under peer exchange, a common
-               teacher and range-frequency judgement (lambda = 0.02),
-  peer_return_0.1  peer exchange with a stronger return, lambda = 0.1,
-  one_round    change after one round across starting breadth and q,
-  spread       change under peer exchange as the spread of starting cutoffs
-               varies,
-  convergence  mean breadth and disagreement over 400 rounds on complete, ring
-               and scale-free networks,
-  fixed        mean breadth among learners when some people keep a fixed
-               narrow view, at hubs or at random positions.
-checks() writes ../results/theory_checks.json with
-  robustness   the q at which peer exchange switches from narrowing to
-               broadening, in mean breadth and in mean cutoff, and the value
-               predicted from pairs of cutoffs,
-  selection    sources that show random, typical or borderline cases.
-snapshots() writes ../results/theory_snapshots.json with single populations
-for the figures.
+    python theory_sims.py               results/theory_sims.json
+    python theory_sims.py --checks      results/theory_checks.json
+    python theory_sims.py --snapshots   results/theory_snapshots.json
 
-Changes in breadth compare the mean over rounds T-59 to T with the starting
-mean. Intervals are 95% normal intervals across independent populations.
+Changes in breadth compare the mean over the last 60 rounds with the start.
+Intervals are 95% normal intervals across populations.
 """
 import json
 import sys
@@ -36,11 +21,10 @@ from chain_model import PHI_DSM as REF_ANGLE, S_PHI, prior_angle
 from network_model import build, examples
 import network_model as nm
 
-# Illustrative settings. REF_ANGLE is pi/4, equal weight on both features, and
-# S_PHI is 15 degrees. Neither depends on the empirical fit of the older paper.
+# REF_ANGLE is pi/4 (equal weights) and S_PHI is 15 degrees.
 BASE = dict(mu_b=0.85, s_b=0.31, eta=0.28, n=10, s_phi=S_PHI)
 assert abs(REF_ANGLE - np.pi / 4) < 1e-12 and abs(S_PHI - np.deg2rad(15)) < 1e-12
-# network_model.run, used for the fixed views, reads its settings from FIT.
+# fixed_views uses network_model.run, which reads FIT
 assert all(nm.FIT[k] == BASE[k] for k in BASE)
 RES = Path(__file__).resolve().parent.parent / "results"
 WINDOW = 60          # rounds averaged at the end of each run
@@ -76,14 +60,11 @@ def rf_judgement(win, z, w=0.5):
 
 
 def rf_threshold(win, c, w=0.5):
-    """Score at which the range-frequency judgement equals c, for each row.
+    """Smallest score z with J(z) >= c, for each row.
 
-    J(z) = w (z - min) / (max - min) + (1 - w) F(z), with F(z) the share of
-    recent scores below z. J rises in z, linearly between consecutive sorted
-    scores and with a small jump at each of them. We return the smallest z with
-    J(z) >= c. On the first piece whose linear solution does not exceed its
-    right end, that is the solution itself, or the left end when c falls in the
-    jump there.
+    J(z) = w (z - min) / (max - min) + (1 - w) F(z), F(z) the share of recent
+    scores below z. J is linear between sorted scores and jumps at each one, so
+    solve on each piece and take the first solution that stays inside it.
     """
     S = np.sort(win, 1)
     M, K = S.shape
@@ -265,12 +246,9 @@ def one_round_grid(M=40_000):
 def fixed_views():
     """Fixed narrow views (5% breadth) on scale-free networks, q = 0.5, lambda = 0.1.
 
-    The same 40 networks and the same starting learners are used in every
-    condition. Each person's breadth is averaged over rounds 241 to 300.
-    Every comparison averages over the same people: a reduction compares a
-    placement with the run without fixed views on the people who are learners
-    in that placement, and the comparison of two placements uses the people who
-    are learners in both.
+    Same 40 networks and same starting learners in every condition, breadth
+    averaged over rounds 241-300. Comparisons only use people who are learners
+    in both runs being compared.
     """
     def per_person(f=0.0, placement="random"):
         r = nm.run("scalefree", N=200, R=40, T=300, lam=0.1, pos_frac=0.5, seed=31,

@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap, Normalize
-from matplotlib.patches import FancyArrow, Polygon, Rectangle
+from matplotlib.patches import Polygon, Rectangle
 from scipy.stats import norm as N01
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,12 +25,9 @@ INK = "#22313F"      # text and neutral marks
 TEAL = "#2F6F7E"     # narrowing
 RUST = "#B5432A"     # broadening
 OCHRE = "#C8962E"    # balanced selection
-SAND = "#E9DFC9"
-PAPER = "#F4F0E8"
 GREY = "#9A9488"
 LIGHT = "#D9D4CA"
 QCOL = {0.05: TEAL, 0.5: OCHRE, 0.9: RUST}
-BREADTH = LinearSegmentedColormap.from_list("breadth", [TEAL, "#9DB7B5", "#EDE5D3", "#D9A27E", RUST])
 DIVERGE = LinearSegmentedColormap.from_list("diverge", [TEAL, "#A9C9C6", "#F7F4EE", "#E3B29A", RUST])
 
 plt.rcParams.update({
@@ -73,11 +70,6 @@ def place_heads(fig, pad=0.012):
     HEADS.clear()
 
 
-def signed(v):
-    """Signed number with a true minus sign."""
-    return f"{v:+.1f}".replace("-", "\u2212")
-
-
 def bare(ax):
     ax.set_xticks([])
     ax.set_yticks([])
@@ -85,7 +77,7 @@ def bare(ax):
         s.set_visible(False)
 
 
-# Figure 1: the model ---------------------------------------------------------
+# Figure 1
 
 BOXES = np.array([(-1.9, -1.4), (-1.6, 0.5), (-1.5, 1.5), (-1.1, -0.5), (-1.0, 1.0), (-0.6, -1.5),
                   (-0.6, 0.4), (-0.4, 1.3), (0.0, -0.8), (0.1, 0.2), (0.4, -1.6), (0.5, 0.7),
@@ -195,7 +187,7 @@ def fig1():
     return fig
 
 
-# Figure 2: selection sets the direction ---------------------------------------
+# Figure 2
 
 def fig2(th, chk):
     fig = plt.figure(figsize=(17.8 * CM, 15.0 * CM))
@@ -261,8 +253,7 @@ def fig2(th, chk):
     ax.imshow(z, origin="lower", cmap=DIVERGE, vmin=-vmax, vmax=vmax, aspect="equal",
               extent=(-0.5, len(pis) - 0.5, -0.5, len(qs) - 0.5))
     ax.plot([-0.5, len(pis) - 0.5], [-0.5, len(qs) - 0.5], color=INK, lw=0.7, ls=(0, (2, 2)))
-    lab = [f"{v:g}" for v in pis]
-    ax.set_xticks(k, lab, rotation=0)
+    ax.set_xticks(k, [f"{v:g}" for v in pis])
     ax.set_yticks(k, [f"{v:g}" for v in qs])
     for sp in ax.spines.values():
         sp.set_visible(False)
@@ -298,12 +289,12 @@ def fig2(th, chk):
     ax.spines["left"].set_visible(False)
     ax.set(xlim=(0.05, 0.75), ylim=(-0.7, len(rows) + 0.75),
            xlabel=r"Value of $q$ at which narrowing turns into broadening")
-    head(ax, "d", "Where the switch happens", dx=-0.0)
+    head(ax, "d", "Where the switch happens")
     place_heads(fig)
     return fig
 
 
-# Figure 3: convergence --------------------------------------------------------
+# Figure 3
 
 def fig3(rep, th, snap):
     fig = plt.figure(figsize=(17.8 * CM, 12.4 * CM))
@@ -369,13 +360,13 @@ def fig3(rep, th, snap):
     for j, q in enumerate(qcols):
         ax.text(j, 2.7, f"{q:g}", ha="center", fontsize=8)
     ax.text(1.5, 3.05, "$q$", ha="center", fontsize=8.5)
-    ax.set(xlim=(-3.3, 3.5), ylim=(1.4 - 2.0, 3.3))
+    ax.set(xlim=(-3.3, 3.5), ylim=(-0.6, 3.3))
     head(ax, "c", "Same direction without copying")
     place_heads(fig)
     return fig
 
 
-# Figure 4: predictions --------------------------------------------------------
+# Figure 4
 
 def fig4(th):
     fig = plt.figure(figsize=(17.8 * CM, 7.2 * CM))
@@ -418,7 +409,7 @@ def fig4(th):
     return fig
 
 
-# Figure 5: networks -----------------------------------------------------------
+# Figure 5
 
 NETMAP = LinearSegmentedColormap.from_list(
     "net", ["#1F4E5F", "#3E8E8E", "#A7D0B8", "#F2E3B3", "#E9A15B", "#C4462D", "#7A1F2B"])

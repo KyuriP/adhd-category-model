@@ -65,6 +65,16 @@ The main settings are
 
 We fit the chain model to an experiment in which participants passed written explanations of ADHD along chains of readers. We use their judgements about a fictional person called Vincent, whether they think they have ADHD themselves, and their estimates of ADHD prevalence. The question is whether readers' own starting views could explain why these judgements broaden along the chains. The fit is exploratory. Other accounts can produce the same trend, so a good fit does not show how participants actually learned.
 
+## Theory paper
+
+The theory paper uses `src/theory_sims.py` for the simulations and `src/theory_figs.py` for the figures. To rerun both,
+
+```sh
+bash reproduce.sh theory
+```
+
+This saves `results/theory_sims.json`, `results/theory_checks.json` and `results/theory_snapshots.json` and draws the five figures in `figures/theory/`. Figure 3c also needs `results/repeated_sensitivity.json` from the `scenarios` stage.
+
 ## Files
 
 | File or folder | Contents |
@@ -73,6 +83,8 @@ We fit the chain model to an experiment in which participants passed written exp
 | [src/repeated_learning.py](src/repeated_learning.py) | The two learning rules that use only the case and its label. |
 | [src/chain_model.py](src/chain_model.py) | Transmission chains. |
 | [src/fitting_stability.py](src/fitting_stability.py) | Fitting and checks that separate searches agree. |
+| [src/theory_sims.py](src/theory_sims.py) | Simulations for the theory paper. |
+| [src/theory_figs.py](src/theory_figs.py) | Figures for the theory paper. |
 | [results/](results/) | Saved observations, fitted parameters and simulation outputs, described in the [results guide](results/README.md). |
 | [tests/](tests/) | Tests of the learning rules, calculations and fitting. |
 
