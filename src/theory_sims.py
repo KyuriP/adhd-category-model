@@ -32,11 +32,16 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import norm
 
-from chain_model import PHI_DSM, S_PHI, prior_angle
+from chain_model import PHI_DSM as REF_ANGLE, S_PHI, prior_angle
 from network_model import build, examples
 import network_model as nm
 
+# Illustrative settings. REF_ANGLE is pi/4, equal weight on both features, and
+# S_PHI is 15 degrees. Neither depends on the empirical fit of the older paper.
 BASE = dict(mu_b=0.85, s_b=0.31, eta=0.28, n=10, s_phi=S_PHI)
+assert abs(REF_ANGLE - np.pi / 4) < 1e-12 and abs(S_PHI - np.deg2rad(15)) < 1e-12
+# network_model.run, used for the fixed views, reads its settings from FIT.
+assert all(nm.FIT[k] == BASE[k] for k in BASE)
 RES = Path(__file__).resolve().parent.parent / "results"
 WINDOW = 60          # rounds averaged at the end of each run
 
@@ -123,7 +128,7 @@ def simulate(mode="peer", kind="complete", N=200, R=20, T=300, q=0.5, lam=0.02,
     prior_b = p["mu_b"] + p["s_b"] * rng.standard_normal(M)
     prior_phi = prior_angle(rng.standard_normal(M), p["s_phi"])
     b, phi = prior_b.copy(), prior_phi.copy()
-    ref_b, ref_phi = np.full(M, p["mu_b"]), np.full(M, PHI_DSM)
+    ref_b, ref_phi = np.full(M, p["mu_b"]), np.full(M, REF_ANGLE)
 
     if mode == "peer":
         graphs, deg, nb = build(kind, N, R, seed)
@@ -261,30 +266,42 @@ def fixed_views():
     """Fixed narrow views (5% breadth) on scale-free networks, q = 0.5, lambda = 0.1.
 
     The same 40 networks and the same starting learners are used in every
-    condition, so differences between conditions are paired.
+    condition. Each person's breadth is averaged over rounds 241 to 300.
+    Every comparison averages over the same people: a reduction compares a
+    placement with the run without fixed views on the people who are learners
+    in that placement, and the comparison of two placements uses the people who
+    are learners in both.
     """
-    def per_net(f=0.0, placement="random"):
+    def per_person(f=0.0, placement="random"):
         r = nm.run("scalefree", N=200, R=40, T=300, lam=0.1, pos_frac=0.5, seed=31,
-                   f=f, placement=placement, place_seed=10031)
-        return r["final_prev"]
+                   f=f, placement=placement, place_seed=10031, return_state=True)
+        return r["prev"]                      # (networks, people), NaN for fixed views
 
     def ci(v):
         v = 100 * np.asarray(v)
         h = 1.96 * v.std(ddof=1) / np.sqrt(len(v))
         return [float(v.mean()), float(v.mean() - h), float(v.mean() + h)]
 
-    none = per_net()
-    out = dict(f=[0.01, 0.02, 0.05, 0.1, 0.2], none=ci(none), hubs=[], random=[],
+    def mean_over(x, mask):
+        return np.where(mask, x, 0).sum(1) / mask.sum(1)
+
+    none = per_person()
+    out = dict(f=[0.01, 0.02, 0.05, 0.1, 0.2], none=ci(none.mean(1)), hubs=[], random=[],
                reduction_hubs=[], reduction_random=[])
     runs = {}
     for pl in ("hubs", "random"):
         for f in out["f"]:
-            v = per_net(f, pl)
+            v = per_person(f, pl)
+            lay = ~np.isnan(v)
             runs[(pl, f)] = v
-            out[pl].append(ci(v))
-            out["reduction_" + pl].append(ci(none - v))
-            print("fixed", pl, f, round(out[pl][-1][0], 2), flush=True)
-    out["hubs2_minus_random10"] = ci((none - runs[("hubs", 0.02)]) - (none - runs[("random", 0.1)]))
+            out[pl].append(ci(mean_over(v, lay)))
+            out["reduction_" + pl].append(ci(mean_over(none - np.nan_to_num(v), lay)))
+            print("fixed", pl, f, round(out[pl][-1][0], 2), round(out["reduction_" + pl][-1][0], 2), flush=True)
+    h2, r10 = runs[("hubs", 0.02)], runs[("random", 0.1)]
+    both = ~np.isnan(h2) & ~np.isnan(r10)
+    out["hubs2_minus_random10"] = ci(mean_over(np.nan_to_num(r10) - np.nan_to_num(h2), both))
+    out["note"] = ("Curves average the learners in each run. Reductions compare each run with "
+                   "the run without fixed views on the same learners.")
     return out
 
 
