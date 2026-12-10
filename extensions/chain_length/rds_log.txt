@@ -1,0 +1,6 @@
+top-level names: ('str', 3, ['tokens', 'texts', 'word_types'])
+0 <class 'tuple'> obj
+1 <class 'tuple'> obj
+2 <class 'list'> 0
+texts tibble columns: 385 first names: ['id_texts', 'Dim1_texts', 'Dim2_texts']
+embedding matrix (3392, 384)

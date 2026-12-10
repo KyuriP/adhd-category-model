@@ -1,0 +1,429 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black, citecolor=blue!50!black}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\newcommand{\Vin}{\textsc{Vincent}}
+
+\title{How ideas about ADHD change along chains of readers:\\
+the model, the simulation set-up and the results for three questions}
+\author{Notes prepared for Tanay Katiyar and Kyuri Park}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{How to read this document}
+This document is written for a reader who has never seen the model. It explains the model from scratch (Section~\ref{sec:model}), says how it was fitted to the chain experiments (Section~\ref{sec:fit}), and then goes through three new questions one at a time (Sections~\ref{sec:q1}--\ref{sec:q3}). For each question it covers:
+\begin{enumerate}[nosep]
+\item what we wanted to know,
+\item exactly what was simulated,
+\item how the outcome and its significance were measured,
+\item what came out, and how to read the figure.
+\end{enumerate}
+Section~\ref{sec:summary} lists the take-home messages and Section~\ref{sec:limits} lists the limitations. Section~\ref{sec:repro} says where the code is and how long it takes to run.
+
+Unless a number is labelled \emph{observed}, it comes from simulation. All results are exploratory.
+
+\tableofcontents
+
+%======================================================================
+\section{The experiment the model is built for}\label{sec:experiment}
+
+In the transmission-chain experiments (Studies~2 and~3), participants were placed in \emph{chains} of seven people. They were recruited online and screened so that nobody had a current mental-health diagnosis.
+\begin{itemize}
+\item Person~1 in each chain read a short text based on the DSM description of ADHD.
+\item After reading, each person answered some questions and then wrote their own explanation of ADHD.
+\item That explanation became the text that person~2 read. Person~2's explanation became person~3's text, and so on up to person~7.
+\end{itemize}
+The position of a person in the chain is called their \emph{generation} or \emph{chain position} (1 to 7).
+
+Study~2 had 217 chains (1{,}519 people) and Study~3 had 220 chains (1{,}540 people). The studies also varied the writing instructions: the \emph{prompt} in Study~2 and the \emph{motivation} in Study~3. We use three of the questions each person answered:
+\begin{description}[nosep]
+\item[\Vin.] Agreement (1--5) that a fictional person called Vincent, described with some attention and activity problems, has ADHD. We code ``yes'' as a rating of 4 or 5.
+\item[Self-diagnosis.] Agreement (1--5) that the participant themselves has ADHD. ``Yes'' is again a rating of 4 or 5.
+\item[Prevalence.] The participant's estimate of the percentage of people who have ADHD. We analyse it on the logit scale, $\log\frac{p}{1-p}$. For example, $-1.7$ is about 15\%, $-1.3$ is about 21\% and $-1.0$ is about 27\%.
+\end{description}
+\textbf{The observed pattern.} Further down the chains, more readers say Vincent has ADHD and readers estimate a higher prevalence. In Study~3, ``Vincent has ADHD'' rises from 27\% at position~1 to about 46\% at positions 6--7. The model's job is to offer one possible explanation of this broadening.
+
+%======================================================================
+\section{The model, explained from scratch}\label{sec:model}
+
+\subsection{The idea in words}
+\begin{itemize}
+\item Everyone carries a private rule for \emph{which people count as having ADHD}. Some people's rule is strict (only severe cases count) and some people's is broad.
+\item When you read someone's explanation, you see examples of who they count as having ADHD and who they don't.
+\item Whenever an example disagrees with your own rule, you move your rule part of the way towards the writer's rule.
+\item You then write your own explanation, which reflects your updated rule, and the next person learns from you.
+\item Each new reader also arrives with their \emph{own} starting view. In the fitted model, that starting view is broader than the DSM. So the chain gets pulled away from the DSM text and towards what people believed anyway.
+\end{itemize}
+
+\subsection{People, symptoms and a person's rule}
+Every possible person is described by two symptom scores: \emph{inattention} $x_1$ and \emph{hyperactivity} $x_2$. Across the population these scores are standard normal and independent, so a ``person'' is a point $x=(x_1,x_2)$ drawn from $N(0,I)$.
+
+A reader's rule for ADHD is a straight line through this symptom space, set by two numbers:
+\begin{itemize}
+\item an \textbf{angle} $\phi$ (between $0^\circ$ and $90^\circ$), which says how much weight the reader gives to inattention versus hyperactivity. $45^\circ$ means equal weight.
+\item a \textbf{cutoff} $b$, which says how high the weighted total must be.
+\end{itemize}
+The reader counts a person as having ADHD when
+\[
+\cos\phi\, x_1 + \sin\phi\, x_2 > b .
+\]
+\textbf{Category breadth.} The share of the whole population that a reader would call ADHD is $1-\Phi(b)$, where $\Phi$ is the standard normal distribution function. A lower cutoff means a broader category. For example, $b=1.645$ gives 5\%, $b=0.83$ gives 20\% and $b=0.70$ gives 24\%.
+
+\textbf{The DSM reference.} The text read by person~1 is represented as the rule $\phi=45^\circ$, $b=1.645$, which calls 5\% of the population ADHD.
+
+\subsection{Each reader's starting view (their ``prior'')}
+Before reading anything, each new reader draws their own starting rule:
+\begin{itemize}
+\item an angle from a normal distribution around $45^\circ$ with SD $15^\circ$, cut off at $0^\circ$ and $90^\circ$;
+\item a cutoff $b_0 \sim N(\mu_b, s_b)$.
+\end{itemize}
+$\mu_b$ is the average lay cutoff and $s_b$ says how much people differ. In the Study~3 fit, $\mu_b=0.83$, so the average lay view calls about 20\% of people ADHD. That is four times broader than the DSM reference.
+
+\subsection{What ``reading a text'' means in the model}
+A written explanation is represented as $n=10$ labelled example people. Five of them are inside the writer's category (``this is ADHD'') and five are outside it (``this is not ADHD''). The examples are drawn at random from the population, on the correct side of the writer's line.
+
+The reader goes through the examples one at a time. For each example, the reader asks whether their own current rule agrees with the writer's label.
+\begin{itemize}
+\item If it agrees, nothing changes.
+\item If it disagrees, the reader moves both their angle and their cutoff a fraction $\eta$ of the way towards the writer's:
+\[
+\phi \leftarrow \phi + \eta(\phi_{\text{writer}}-\phi), \qquad
+b \leftarrow b + \eta(b_{\text{writer}}-b).
+\]
+\end{itemize}
+$\eta$ (between 0 and 1) is the \textbf{learning rate}. Moving towards the writer's whole rule, not just towards the single example, assumes that the text explains the writer's reasoning and not only their verdicts.
+
+\subsection{Passing the text on}
+After the ten examples, the reader's final rule is what they write about. It becomes the ``writer'' for the next person in the chain. That next person starts from their own fresh prior and repeats the process.
+
+\subsection{How a reader's rule becomes their answers}
+The model turns each reader's final rule into the three survey answers. It adds noise, because real answers are noisy.
+\begin{description}[nosep]
+\item[Prevalence:] the logit of the reader's category breadth, plus normal noise with SD $\sigma_p$.
+\item[\Vin:] Vincent is a fixed person with symptom scores $(v,v)$. The reader says ``yes'' when $\cos\phi\,v+\sin\phi\,v - b + \varepsilon > 0$, where $\varepsilon \sim N(0,\sigma_r)$.
+\item[Self-diagnosis:] each reader has their own random symptom scores $s \sim N(0,I)$. They say ``yes'' when $\cos\phi\,s_1+\sin\phi\,s_2 - b + c_s + \varepsilon > 0$. The shift $c_s$ captures how willing people are to apply the label to themselves, compared with others.
+\end{description}
+
+\subsection{All parameters in one place}
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{llcc}
+\toprule
+Symbol & Meaning & Study 3 fit & Study 2 fit\\
+\midrule
+$\mu_b$ & average starting cutoff (lower = broader view) & 0.83 & 0.97\\
+$s_b$ & spread of starting cutoffs between people & 0.22 & 0.38\\
+$\eta$ & learning rate after a disagreement & 0.28 & 0.09\\
+$\sigma_p$ & noise in prevalence estimates (logit scale) & 1.16 & 1.07\\
+$v$ & Vincent's symptom level on each dimension & 0.52 & 0.56\\
+$\sigma_r$ & noise in yes/no answers & 0.44 & 0.35\\
+$c_s$ & shift for applying the label to oneself & $-0.25$ & $-0.33$\\
+\midrule
+\multicolumn{4}{p{0.9\linewidth}}{Fixed: DSM reference $b=1.645$ (5\%), $\phi=45^\circ$; angle prior SD $15^\circ$; $n=10$ examples, half included.}\\
+\bottomrule
+\end{tabular}
+\caption{Model parameters. The Study~3 fit (adjusted for participant covariates, balanced examples) is used throughout unless stated otherwise.}
+\label{tab:params}
+\end{table}
+
+\subsection{What the model predicts in general}
+The chain starts at the strict DSM rule. Each reader is pulled two ways: towards the text they read and towards their own broader starting view. After a few generations these two pulls balance. The chain then settles at a \emph{plateau} that sits between the DSM and the lay view. In the Study~3 fit, breadth goes from 5\% (the DSM text) to 16\% for the first reader and to about 21.5\% at the plateau. This plateau is central to Question~1.
+
+%======================================================================
+\section{How the model was fitted to the data}\label{sec:fit}
+The parameters in Table~\ref{tab:params} were estimated earlier, in the main project (see \texttt{docs/fitting.md} in the repository). Briefly:
+\begin{enumerate}
+\item \textbf{Summary statistics from the data.} For each study we computed 31 numbers that describe the chains:
+  \begin{itemize}[nosep]
+  \item the share saying yes to Vincent, the share saying yes to self-diagnosis, and the mean logit prevalence, at each of the 7 positions ($3\times7=21$);
+  \item the spread (SD) of logit prevalence at each position (7);
+  \item for each outcome, the correlation between one reader and the next reader in the same chain (3).
+  \end{itemize}
+  The uncertainty of these 31 numbers comes from resampling whole chains 2{,}000 times (a chain bootstrap). In the ``adjusted'' Study~3 version, the means are adjusted for age, gender, past diagnosis, health access and prior knowledge.
+\item \textbf{Matching the model to them.} For a candidate set of parameters, the model simulates many chains and computes the same 31 numbers. The fitting searched for the parameters that make the simulated numbers closest to the observed ones, weighting each number by how precisely it is measured.
+\item \textbf{Checks.} Several independent searches were run. A fit was accepted only if they agreed and the simulation noise was small relative to the uncertainty in the data.
+\end{enumerate}
+A good fit shows that this mechanism \emph{can} reproduce the data. It does not show that it is \emph{how} people actually learned.
+
+%======================================================================
+\section{Simulation machinery shared by all three questions}\label{sec:machinery}
+\begin{itemize}
+\item Chains are independent of each other, so we simulate many of them at once (tens of thousands). Each chain is a sequence of readers who follow the steps in Section~\ref{sec:model}.
+\item Every simulation uses a fixed random seed, so it can be reproduced exactly.
+\item Because chains are independent, one large pool of simulated chains tells us how any chain-level quantity is distributed. From that we can work out what an experiment with $C$ chains would find, without simulating thousands of separate experiments. Section~\ref{sec:q1} explains this in detail, and a direct Monte Carlo check confirms it.
+\end{itemize}
+
+%======================================================================
+\section{Question 1: what happens if chains are longer?}\label{sec:q1}
+
+\subsection{What we wanted to know}
+If chains had 10, 20 or 60 people instead of 7, would the broadening keep growing? At which chain position does the change from position~1 become statistically detectable? And for a fixed number of participants, what chain length gives the best chance of detecting it?
+
+\subsection{What was simulated}
+\begin{enumerate}
+\item 40{,}000 chains, each 60 readers long, with the Study~3 parameters (and again with the Study~2 parameters for comparison).
+\item For each reader we recorded the three answers (Vincent, self-diagnosis, prevalence) and the reader's true category breadth.
+\end{enumerate}
+
+\subsection{How ``significant'' and ``power'' were defined}
+\textbf{The test.} We compare position~1 with a later position $g$ \emph{within the same chain}. For each chain $c$ we take the difference $d_c = y_{c,g} - y_{c,1}$, where $y$ is one of the three answers. We then test whether the average difference across chains is zero, with a one-sample test (two-sided, $\alpha=.05$). Pairing within chains matches how the experiment is organised.
+
+\textbf{Power} is the probability that this test comes out significant in an experiment with $C$ chains. From the large pool we know the mean $m$ and SD $s$ of $d_c$. With $C$ chains,
+\[
+z = \frac{|m|}{s/\sqrt{C}}, \qquad \text{power} = \Phi(z-1.96) + \Phi(-z-1.96).
+\]
+\textbf{Check.} We also drew 2{,}000 separate experiments of 220 chains from the pool and counted how often the test was significant (Vincent, position~7). That gave 95.4\%, against 94.9\% from the formula.
+
+\textbf{Fixed budget.} With $N$ participants and chains of length $L$, there are $C=\lfloor N/L \rfloor$ chains. We computed power for every $L$ from 2 to 60, for $N=700$, $1{,}000$ and $1{,}540$. Here the test compares the average of all later readers in a chain with that chain's first reader.
+
+\subsection{Results}
+\begin{itemize}
+\item \textbf{The broadening does not keep growing.} Most of it happens at positions 1--3, and it reaches 90\% of its final size by position~3. After that it is flat out to position~60.
+  \begin{itemize}[nosep]
+  \item ``Vincent has ADHD'': 27\% at position~1, 43\% at the plateau.
+  \item Prevalence: logit $-1.68$ (about 16\%) at position~1, $-1.32$ (about 21\%) at the plateau.
+  \item Self-diagnosis: 13\% at position~1, 17\% at the plateau.
+  \end{itemize}
+  In the Study~2 fit the change is smaller: Vincent goes from 30\% to 36\%, because that fit has a much lower learning rate.
+\item \textbf{When does the change become detectable?} With 220 chains, as in Study~3, the change in Vincent and prevalence reaches 80\% power by position~3. With 500 chains it already reaches 80\% at position~2. Self-diagnosis never reaches 80\%: the change is small and yes/no answers are noisy.
+\item \textbf{Best chain length for a fixed budget: about 3.} With 1{,}000 participants:
+  \begin{itemize}[nosep]
+  \item 333 chains of 3 detect the Vincent change with power 0.98;
+  \item 143 chains of 7 detect it with power 0.94;
+  \item chains of 20 or more fall below 0.8.
+  \end{itemize}
+  Each chain contributes only one first reader to compare against. Readers beyond position~3 add almost no new change, so long chains waste participants.
+\end{itemize}
+
+\subsection{How to read Figure~\ref{fig:q1}}
+\begin{itemize}[nosep]
+\item \textbf{Top left and top right:} the lines are the model's average answers at each chain position (blue: Study~3 fit, orange: Study~2 fit). The circles with bars are the \emph{observed} means with 95\% confidence intervals. The dotted vertical line marks position~7, where the real experiment stopped. Everything to its right is the model's extrapolation.
+\item \textbf{Bottom left:} each line is a number of chains (50, 100, 220, 500). The height is the chance of detecting a difference between position~1 and the position on the $x$-axis. The dashed line marks 80\% power.
+\item \textbf{Bottom right:} each line is a fixed number of participants. Moving right means longer but fewer chains. Power peaks at length 2--3 and drops beyond about 10.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_q1_chain_length.png}
+\caption{Question 1. Model trajectories over 30 positions with observed means (top). Power to detect change from position 1 (bottom left). Power for a fixed number of participants as chains get longer (bottom right).}
+\label{fig:q1}
+\end{figure}
+
+\subsection{Interpretation and a caveat}
+In this model, longer chains do not produce ever-broader categories. That is because every new reader arrives with a fresh starting view, which anchors the chain. The observed Study~3 data, however, still rise at positions 6--7, especially prevalence, which sits above the model's plateau (top-right panel). So the real chains might keep drifting in a way this model cannot produce. A model in which the shared lay view itself drifts would extrapolate very differently.
+
+%======================================================================
+\section{Question 2: what if some people do not pass the text on?}\label{sec:q2}
+
+\subsection{What we wanted to know}
+In real life, explanations spread only through people who care enough to pass them on. If some readers do not pass the text on, chains stop at random points and their lengths vary. How does the mix of ``carers'' and ``non-carers'' change the views in the population? And how does a design with many short chains compare with one with a few long chains, for example 100 chains of 7 against 10 chains of 100?
+
+\subsection{What was simulated}
+\begin{enumerate}
+\item Each reader is a \textbf{carer} with probability $q$ and a \textbf{non-carer} with probability $1-q$.
+\item Every reader, carer or not, reads the text and forms a view exactly as in Section~\ref{sec:model}. The only difference is that a non-carer does not write anything, so the chain ends with them.
+\item So a chain's length $L$ follows a geometric distribution: the chance of reaching position $g$ is $q^{g-1}$, and the average length is $1/(1-q)$. For example, $q=0.5$ gives an average of 2, $q=0.86$ an average of 7 and $q=0.9$ an average of 10. Lengths were capped at 100.
+\item We simulated 40{,}000 chains of 100 with the Study~3 parameters, then cut each chain at its random length $L$. This is valid because a reader's view depends only on the readers before them.
+\item We varied $q$ from 0 to 0.99.
+\item Carers and non-carers have the \emph{same} parameters here, because no variable in the data identifies them. So $q$ changes only how long chains are, not how people learn.
+\end{enumerate}
+
+\subsection{What was measured}
+\begin{itemize}[nosep]
+\item \textbf{Population outcome:} the average answer and breadth over \emph{everyone the text reached}, whatever their chain position.
+\item \textbf{Power with 1{,}000 participants:} the number of chains needed to reach 1{,}000 people is $1000/\mathbb{E}[L]$. Only chains with at least two readers can be tested. For each of those, we compare the average of its later readers with its first reader, and power then follows from the formula in Question~1.
+\item \textbf{Fixed designs} for comparison: 333 chains of 3, 143 chains of 7 and 10 chains of 100, each about 1{,}000 readers.
+\end{itemize}
+
+\subsection{Results}
+\begin{itemize}
+\item The more carers there are, the broader the population's views. This is mainly because more readers sit at position~3 or later, where views have already broadened. That share is about $q^2$. Breadth averaged over everyone reached:
+  \begin{itemize}[nosep]
+  \item 16\% with no carers;
+  \item 18\% with $q=0.5$;
+  \item 20\% with $q=0.8$;
+  \item 21\% with $q=0.9$.
+  \end{itemize}
+\item Many short chains and a few long chains reach similar population averages, but they differ greatly in how well an experiment can \emph{detect} the change (Table~\ref{tab:q2}).
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Design (about 1{,}000 readers) & Breadth & Vincent yes & Power (Vincent)\\
+\midrule
+333 chains of 3 & 19.0\% & 35.8\% & 0.98\\
+143 chains of 7 & 20.4\% & 39.8\% & 0.94\\
+Random lengths, average 7 ($q=0.86$) & 20.4\% & 40.0\% & 0.82\\
+10 chains of 100 & 21.4\% & 42.8\% & 0.19\\
+\bottomrule
+\end{tabular}
+\caption{Question 2. Population averages and power for designs of the same size.}
+\label{tab:q2}
+\end{table}
+
+\subsection{How to read Figure~\ref{fig:q2}}
+\begin{itemize}[nosep]
+\item \textbf{Left:} the $x$-axis is the share of carers $q$. Blue is the average category breadth and orange is the share saying Vincent has ADHD, both averaged over everyone reached.
+\item \textbf{Right:} power to detect the change, for four designs of 1{,}000 readers each. The dashed line marks 80\% power. Ten chains of 100 offer only ten first readers to compare against, so the test has little power.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_q2_mixed_population.png}
+\caption{Question 2 (simulated). Left: population outcomes by share of carers. Right: power for designs of 1{,}000 readers.}
+\label{fig:q2}
+\end{figure}
+
+%======================================================================
+\section{Question 3: do subgroups transmit differently?}\label{sec:q3}
+
+\subsection{What we wanted to know}
+Younger people self-diagnose more than older people, and past mental-health history predicts self-diagnosis. We wanted to know two things. First, do these subgroups also \emph{transmit} differently: do they change the text more when they rewrite it, starting from position~1? Second, what would chains made up of only one subgroup look like, compared with mixed chains? The groups are age 18--34, 35--49 and 50+, and past diagnosis yes or no. As suggested, text similarity (cosine similarity) is used to calibrate the subgroups.
+
+\subsection{Step 1: measuring how much each reader changes the text}
+\begin{enumerate}
+\item \textbf{The texts.} The text a reader \emph{wrote} is the text the next reader in the same chain \emph{read}. So for every reader at positions 1--6 we have both the text they received and the text they produced. Position~7 readers wrote nothing that was passed on.
+\item \textbf{Embeddings.} Each text is turned into a list of 384 numbers that captures its meaning, using the \texttt{BAAI/bge-small-en-v1.5} sentence-embedding model. These are the same embeddings Tanay computed for the mediation analysis (\texttt{Mega-Analysis/participant\_embeddings.rds}). Texts with similar meaning get similar lists.
+\item \textbf{Cosine similarity} between two texts is the cosine of the angle between their embeddings: 1 means the same meaning, and lower values mean more different. We define each reader's \textbf{divergence} as
+\[
+d_i = 1 - \cos\big(\text{text read by } i,\ \text{text written by } i\big).
+\]
+\item \textbf{Comparing subgroups.} We regressed $d_i$ on age group and past diagnosis, controlling for chain position and study $\times$ condition. Standard errors allow for readers in the same chain being correlated (clustered by chain). This used 2{,}622 readers from Studies~2 and~3. We repeated it for position~1 alone, where every reader rewrites the same DSM text, which makes for the cleanest comparison.
+\end{enumerate}
+
+\textbf{Result: the subgroups change the text by the same amount.}
+\begin{itemize}[nosep]
+\item At position~1, divergence is about 0.28 in every subgroup. From position~2 on it is about 0.17. Rewriting the formal DSM text changes it more than rewriting a lay text.
+\item Compared with ages 35--49: 18--34 diverge $+0.004$ more ($p=.25$) and 50+ diverge $+0.001$ more ($p=.77$).
+\item Past diagnosis: $-0.005$ ($p=.25$).
+\item At position~1 alone, every difference is below 0.007 and none is significant.
+\end{itemize}
+
+\subsection{Step 2: turning subgroup differences into model parameters}
+A subgroup can differ from others in two ways in the model: \emph{how much it learns from the text} and \emph{where it starts}.
+
+\textbf{(a) Learning rate from cosine similarity.} If a subgroup changes texts more, it is presumably keeping more of its own view and taking less from the writer. We made this exact with one assumption. In the model, let \emph{retention} $r$ be the share of the gap between a reader's starting cutoff and the writer's cutoff that the reader closes. If a subgroup's divergence is $k$ times the average, we assume its unclosed share is also $k$ times the average:
+\[
+1-r_{\text{subgroup}} = k\,(1-r_{\text{default}}).
+\]
+We then searched (by bisection) for the learning rate $\eta$ that gives that retention. Because the divergences are almost identical ($k$ between 0.98 and 1.02), the learning rates all end up close to the default 0.28 (Table~\ref{tab:q3}).
+
+\textbf{(b) Starting view from each subgroup's answers.} The subgroups clearly differ in their answers. Two parameters were fitted separately for each subgroup: the starting cutoff $\mu_b$ (how broad their prior is) and the self-label shift $c_s$. All other parameters stay at the Study~3 values.
+\begin{itemize}[nosep]
+\item \textbf{Targets:} the subgroup's observed share saying yes to Vincent, share saying yes to self-diagnosis and mean logit prevalence at each of the 7 positions (21 numbers, Study~3).
+\item \textbf{Shadow readers:} in the experiment, a young person at position~4 read a text written by a mixed sequence of earlier readers. To mirror this, we simulate the ordinary mixed chains and, at each position, add a subgroup ``shadow'' reader. The shadow reader reads the same text as the real reader at that position but passes nothing on, and we record their answers.
+\item \textbf{Search:} we chose $\mu_b$ and $c_s$ to minimise the squared differences between simulated and observed values, each divided by its standard error. We used a Nelder--Mead search from two starting points and kept the better one.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrccccc}
+\toprule
+Subgroup (Study 3) & $n$ & Share & Divergence & $\eta$ & Start.\ breadth & $c_s$\\
+\midrule
+Age 18--34 & 683 & 44\% & 0.186 & 0.29 & 22.8\% & $-0.10$\\
+Age 35--49 & 480 & 31\% & 0.186 & 0.29 & 20.0\% & $-0.26$\\
+Age 50+ & 377 & 25\% & 0.190 & 0.26 & 17.0\% & $-1.10$\\
+Past diagnosis & 136 & 9\% & 0.183 & 0.32 & 17.0\% & $\phantom{-}0.07$\\
+No past diagnosis & 1404 & 91\% & 0.187 & 0.28 & 20.6\% & $-0.29$\\
+\midrule
+Default fit (everyone) & 1540 & 100\% & 0.188 & 0.28 & 20.3\% & $-0.25$\\
+\bottomrule
+\end{tabular}
+\caption{Question 3. Observed divergence and calibrated subgroup parameters. Starting breadth is $1-\Phi(\mu_b)$.}
+\label{tab:q3}
+\end{table}
+
+\textbf{What the calibration shows.}
+\begin{itemize}[nosep]
+\item Younger readers start with broader categories: 23\% for 18--34 against 17\% for 50+.
+\item Younger readers are far readier to apply the label to themselves ($c_s=-0.10$ against $-1.10$).
+\item People with a past diagnosis start with a \emph{narrower} category than others but a \emph{higher} self-label shift.
+\end{itemize}
+
+\subsection{Step 3: pure versus mixed chains}
+We simulated 20{,}000 chains of 30 positions in each of these settings:
+\begin{itemize}[nosep]
+\item \textbf{pure chains}, where every reader comes from one subgroup;
+\item \textbf{mixed chains}, where each position's reader is drawn at random according to the observed subgroup shares (e.g.\ 44\% young, 31\% middle-aged, 25\% older);
+\item the \textbf{default} model fitted to everyone.
+\end{itemize}
+
+\textbf{Results (plateau, positions 20--30).}
+\begin{itemize}[nosep]
+\item Breadth: 24\% in all-young chains, 21\% in all-35--49 chains and 18\% in all-50+ chains.
+\item Self-diagnosis: 23\% in all-young chains, against 3\% in all-50+ chains.
+\item Mixed chains settle at 21.7\%, essentially the same as the default model (21.5\%). This is a useful check that the subgroup calibration adds up to the whole sample.
+\item Past diagnosis: all-yes chains settle at 18\% and all-no chains at 22\%. With only 9\% past diagnosis, mixed chains look like the all-no chains.
+\end{itemize}
+\textbf{In short:} chains do not amplify differences between subgroups. A chain settles near the average of its members' starting views.
+
+\subsection{How to read Figure~\ref{fig:q3}}
+\begin{itemize}[nosep]
+\item \textbf{Left (observed data):} each row is a subgroup. The $x$-axis is divergence, where further right means the reader changed the text more. Open circles are position~1 and filled circles are positions 2--6, with 95\% confidence intervals. Within each set of circles, the subgroups line up, which means no differences.
+\item \textbf{Middle and right (simulated):} category breadth along 30 chain positions. Coloured lines are pure chains of one subgroup, the dashed grey line is mixed chains and the dotted line is the default model.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_q3_subgroups.png}
+\caption{Question 3. Left: observed text divergence by subgroup (Studies 2 and 3). Middle and right: simulated breadth in pure-subgroup, mixed and default chains (Study 3 calibration).}
+\label{fig:q3}
+\end{figure}
+
+%======================================================================
+\section{Take-home messages}\label{sec:summary}
+\begin{enumerate}
+\item \textbf{Chain length.} In the fitted model, ADHD categories broaden over the first three readers and then stop broadening. To \emph{detect} the effect, many short chains (about 3 readers each) beat a few long ones.
+\item \textbf{People who do not pass it on.} When fewer people pass the text on, chains are shorter and the population stays closer to the original text. Many short chains and a few long chains end at similar average views, but long chains give far less statistical power.
+\item \textbf{Subgroups.} Young and old readers, and readers with and without a past diagnosis, change the text equally (equal cosine similarity). Where they differ is their starting view: younger readers hold broader categories and self-diagnose much more. Chains settle at the average of their members, so differences between subgroups are not amplified.
+\end{enumerate}
+
+%======================================================================
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item The model fit is exploratory. Other mechanisms could reproduce the same trends, so the results show what this mechanism implies, not how people actually learned.
+\item The plateau in Question~1 follows from the model's structure: every reader brings a fresh starting view. The observed late rise in Study~3 hints that something else may also be going on.
+\item In Question~2, the share of carers is a scenario, not an estimate. Carers might also hold different views. The approach of Question~3 could calibrate this if the data had a suitable variable.
+\item Cosine similarity says \emph{how much} a text changed, not \emph{in which direction}. Equal divergence does not mean equal content.
+\item The link from divergence to learning rate is an assumption. It matters little here because the divergences are equal.
+\item The past-diagnosis item asks about a \emph{former} condition, because people with a current diagnosis were screened out. That group is small ($n=136$ in Study~3).
+\end{itemize}
+
+%======================================================================
+\section{Code, data and run time}\label{sec:repro}
+All code and outputs are in \texttt{extensions/chain\_length/} in the \texttt{adhd-category-model} repository. Its README lists the exact commands.
+\begin{itemize}[nosep]
+\item \texttt{q1\_chain\_length.py}: Question 1 (about 20 seconds).
+\item \texttt{q2\_mixed\_population.py}: Question 2 (under a minute).
+\item \texttt{q3a\_divergence.py}: text divergence by subgroup (about 10 seconds).
+\item \texttt{q3b\_subgroups.py}: subgroup calibration and pure versus mixed chains (about 8.5 minutes).
+\item \texttt{figures.py}, \texttt{figures\_q3.py}: the figures.
+\item \texttt{tools/read\_rds\_embeddings.py}: extracts Tanay's saved embeddings from the R file (one-off, about 2.5 minutes).
+\end{itemize}
+The model itself is in \texttt{src/chain\_model.py}. The fitted parameters are in
+\begin{itemize}[nosep]
+\item \texttt{results/fit\_s3adj\_balanced\_lag.json} (Study 3) and
+\item \texttt{results/fit\_s2\_balanced\_lag.json} (Study 2).
+\end{itemize}
+
+\end{document}
